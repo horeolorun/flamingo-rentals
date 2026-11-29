@@ -287,6 +287,13 @@ export default async function VendorsPage({
                   View all locations
                 </Link>
               )}
+
+              <Link
+                href="/customer/bundles"
+                className="rounded-xl bg-[#B60152] px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-[#C40032]"
+              >
+                Explore packages →
+              </Link>
             </div>
           </div>
         </div>

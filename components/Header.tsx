@@ -10,6 +10,7 @@ import {
   useEffect,
   useState,
 } from "react";
+import { Package } from "lucide-react";
 
 type CurrentUser = {
   id: string;
@@ -22,6 +23,7 @@ type CurrentUser = {
 type CustomerNavTarget =
   | "explore"
   | "vendors"
+  | "bundles"
   | "profile"
   | "how-it-works";
 
@@ -181,6 +183,10 @@ useEffect(() => {
       active = pathname.startsWith("/customer/vendors");
     }
 
+    if (target === "bundles") {
+      active = pathname.startsWith("/customer/bundles");
+    }
+
     if (target === "profile") {
       active =
         pathname.startsWith("/customer/account") ||
@@ -280,6 +286,15 @@ useEffect(() => {
                 Vendors
               </Link>
 
+              {/* PACKAGES */}
+              <Link href="/customer/bundles" className={customerNavClass("bundles")}>
+                <Package
+                  className="h-4 w-4 transition group-hover:scale-110"
+                  aria-hidden="true"
+                />
+                Packages
+              </Link>
+
               {/* HOW IT WORKS */}
               <Link href="/#how-it-works" className={customerNavClass("how-it-works")}>
                 <svg
@@ -346,6 +361,15 @@ useEffect(() => {
                   />
                 </svg>
                 Vendors
+              </Link>
+
+              {/* PACKAGES */}
+              <Link href="/customer/bundles" className={customerNavClass("bundles")}>
+                <Package
+                  className="h-4 w-4 transition group-hover:scale-110"
+                  aria-hidden="true"
+                />
+                Packages
               </Link>
 
               {/* PROFILE */}

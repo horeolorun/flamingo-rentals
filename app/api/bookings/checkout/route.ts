@@ -3,16 +3,27 @@ import { NextResponse } from "next/server";
 import { db } from "@/app/lib/db";
 import { getCurrentUser } from "@/app/lib/session";
 import {
+  allocateBundleItemTotals,
   checkListingAvailability,
   createPendingCheckoutSession,
   formatBookingDate,
   parseBookingDate,
+  type CheckoutBundleSnapshot,
   type CheckoutItemSnapshot,
 } from "@/app/lib/booking";
 
 export const runtime = "nodejs";
 
-export async function POST() {
+type BundleDateRangeInput = {
+  startDate?: unknown;
+  endDate?: unknown;
+};
+
+type CheckoutRequestBody = {
+  bundleDates?: Record<string, BundleDateRangeInput>;
+};
+
+export async function POST(request: Request) {
   try {
     const currentUser = await getCurrentUser();
 
@@ -30,6 +41,22 @@ export async function POST() {
       return NextResponse.json(
         { message: "Only customer accounts can complete bookings." },
         { status: 403 }
+      );
+    }
+
+    let bundleDates: Record<string, BundleDateRangeInput> = {};
+    try {
+      const rawText = await request.text();
+      if (rawText.trim()) {
+        const parsed = JSON.parse(rawText) as CheckoutRequestBody;
+        if (parsed.bundleDates && typeof parsed.bundleDates === "object") {
+          bundleDates = parsed.bundleDates;
+        }
+      }
+    } catch {
+      return NextResponse.json(
+        { message: "Invalid checkout request payload." },
+        { status: 400 }
       );
     }
 
@@ -52,19 +79,66 @@ export async function POST() {
             },
           },
         },
+        bundles: {
+          where: { isSelected: true },
+          include: {
+            vendorBundle: {
+              select: {
+                id: true,
+                status: true,
+                vendorProfile: {
+                  select: {
+                    kycStatus: true,
+                  },
+                },
+              },
+            },
+            items: {
+              include: {
+                listing: {
+                  select: {
+                    id: true,
+                    title: true,
+                    priceKobo: true,
+                    totalQuantity: true,
+                    status: true,
+                    isAvailable: true,
+                    vendorProfileId: true,
+                  },
+                },
+              },
+            },
+          },
+        },
       },
     });
 
-    if (!cart || cart.items.length === 0) {
+    const selectedItems = cart?.items ?? [];
+    const selectedBundles = cart?.bundles ?? [];
+
+    if (!cart || (selectedItems.length === 0 && selectedBundles.length === 0)) {
       return NextResponse.json(
-        { message: "Select at least one item in your cart before checking out." },
+        {
+          message:
+            "Select at least one item or package in your cart before checking out.",
+        },
         { status: 400 }
       );
     }
 
-    const snapshots: CheckoutItemSnapshot[] = [];
+    type DemandEntry = {
+      label: string;
+      listingId: string;
+      startDate: Date;
+      endDate: Date;
+      quantity: number;
+    };
 
-    for (const item of cart.items) {
+    const demandEntries: DemandEntry[] = [];
+    const itemSnapshots: CheckoutItemSnapshot[] = [];
+    const bundleSnapshots: CheckoutBundleSnapshot[] = [];
+
+    for (const item of selectedItems) {
       const startDate = parseBookingDate(item.startDate);
       const endDate = parseBookingDate(item.endDate);
 
@@ -86,40 +160,15 @@ export async function POST() {
         );
       }
 
-      // Sum quantity across any overlapping selected cart items for the same listing
-      const combinedQtyForRange = cart.items.reduce((sum, other) => {
-        if (other.listingId !== item.listingId) return sum;
-        const oStart = parseBookingDate(other.startDate);
-        const oEnd = parseBookingDate(other.endDate);
-        if (!oStart || !oEnd) return sum;
-        if (
-          oStart.getTime() <= endDate.getTime() &&
-          oEnd.getTime() >= startDate.getTime()
-        ) {
-          return sum + other.quantity;
-        }
-        return sum;
-      }, 0);
-
-      const availability = await checkListingAvailability(db, {
+      demandEntries.push({
+        label: item.listing.title,
         listingId: item.listingId,
         startDate,
         endDate,
-        quantity: combinedQtyForRange,
+        quantity: item.quantity,
       });
 
-      if (!availability.available) {
-        return NextResponse.json(
-          {
-            message: `${item.listing.title}: ${
-              availability.reason || "Not available for the selected dates."
-            }`,
-          },
-          { status: 409 }
-        );
-      }
-
-      snapshots.push({
+      itemSnapshots.push({
         cartItemId: item.id,
         listingId: item.listing.id,
         vendorProfileId: item.listing.vendorProfileId,
@@ -132,15 +181,138 @@ export async function POST() {
       });
     }
 
-    const totalKobo = snapshots.reduce(
-      (sum, item) => sum + item.lineTotalKobo,
-      0
-    );
+    for (const bundle of selectedBundles) {
+      if (
+        bundle.type === "VENDOR" &&
+        (bundle.vendorBundle?.status !== "ACTIVE" ||
+          bundle.vendorBundle?.vendorProfile?.kycStatus !== "VERIFIED")
+      ) {
+        return NextResponse.json(
+          {
+            message: `"${bundle.title}" is no longer available from this vendor.`,
+          },
+          { status: 409 }
+        );
+      }
+
+      if (!bundle.items || bundle.items.length === 0) {
+        return NextResponse.json(
+          {
+            message: `"${bundle.title}" has no component listings.`,
+          },
+          { status: 400 }
+        );
+      }
+
+      const dateInput = bundleDates[bundle.id];
+      const startDate = parseBookingDate(dateInput?.startDate);
+      const endDate = parseBookingDate(dateInput?.endDate);
+
+      if (!startDate || !endDate) {
+        return NextResponse.json(
+          {
+            message: `"${bundle.title}" is missing required event dates. Add booking details before checkout.`,
+          },
+          { status: 400 }
+        );
+      }
+
+      if (endDate.getTime() < startDate.getTime()) {
+        return NextResponse.json(
+          {
+            message: `"${bundle.title}" has an invalid date range.`,
+          },
+          { status: 400 }
+        );
+      }
+
+      const bundleLineTotalKobo = bundle.packagePriceKobo * bundle.quantity;
+      const allocations = allocateBundleItemTotals(
+        bundleLineTotalKobo,
+        bundle.items.map((entry) => ({
+          quantity: entry.quantity,
+          unitPriceKobo: entry.unitPriceKobo,
+        }))
+      );
+
+      const snapshotItems: CheckoutBundleSnapshot["items"] = [];
+
+      bundle.items.forEach((entry, index) => {
+        const totalItemQty = entry.quantity * bundle.quantity;
+
+        demandEntries.push({
+          label: `${bundle.title} (${entry.listing.title})`,
+          listingId: entry.listingId,
+          startDate,
+          endDate,
+          quantity: totalItemQty,
+        });
+
+        snapshotItems.push({
+          listingId: entry.listingId,
+          vendorProfileId: entry.listing.vendorProfileId,
+          title: entry.listing.title,
+          quantityPerBundle: entry.quantity,
+          totalQuantity: totalItemQty,
+          unitPriceKobo: entry.unitPriceKobo,
+          allocatedTotalKobo: allocations[index] ?? 0,
+        });
+      });
+
+      bundleSnapshots.push({
+        cartBundleId: bundle.id,
+        vendorBundleId: bundle.vendorBundleId,
+        title: bundle.title,
+        quantity: bundle.quantity,
+        packagePriceKobo: bundle.packagePriceKobo,
+        lineTotalKobo: bundleLineTotalKobo,
+        startDate: formatBookingDate(startDate)!,
+        endDate: formatBookingDate(endDate)!,
+        items: snapshotItems,
+      });
+    }
+
+    // Check overlapping demand across ALL selected items and ALL bundle items
+    for (const demand of demandEntries) {
+      const combinedQtyForRange = demandEntries.reduce((sum, other) => {
+        if (other.listingId !== demand.listingId) return sum;
+        if (
+          other.startDate.getTime() <= demand.endDate.getTime() &&
+          other.endDate.getTime() >= demand.startDate.getTime()
+        ) {
+          return sum + other.quantity;
+        }
+        return sum;
+      }, 0);
+
+      const availability = await checkListingAvailability(db, {
+        listingId: demand.listingId,
+        startDate: demand.startDate,
+        endDate: demand.endDate,
+        quantity: combinedQtyForRange,
+      });
+
+      if (!availability.available) {
+        return NextResponse.json(
+          {
+            message: `${demand.label}: ${
+              availability.reason || "Not available for the selected dates."
+            }`,
+          },
+          { status: 409 }
+        );
+      }
+    }
+
+    const totalKobo =
+      itemSnapshots.reduce((sum, item) => sum + item.lineTotalKobo, 0) +
+      bundleSnapshots.reduce((sum, bundle) => sum + bundle.lineTotalKobo, 0);
 
     const session = createPendingCheckoutSession({
       userId: currentUser.id,
       cartId: cart.id,
-      items: snapshots,
+      items: itemSnapshots,
+      bundles: bundleSnapshots,
       totalKobo,
     });
 
@@ -150,7 +322,8 @@ export async function POST() {
         expiresAt: session.expiresAt,
         amountKobo: totalKobo,
         currency: "NGN",
-        items: snapshots,
+        items: itemSnapshots,
+        bundles: bundleSnapshots,
       },
     });
   } catch (error) {

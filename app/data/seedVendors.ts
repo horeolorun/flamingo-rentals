@@ -32,6 +32,20 @@ export type SeedVendorDefinition = {
   }>;
 };
 
+export type SeedBundleDefinition = {
+  id: string;
+  vendorProfileId: string;
+  title: string;
+  description: string;
+  priceKobo: number;
+  status: "ACTIVE";
+  items: Array<{
+    id: string;
+    listingId: string;
+    quantity: number;
+  }>;
+};
+
 export const SAMPLE_VENDORS: SeedVendorDefinition[] = [
   {
     user: {
@@ -89,6 +103,17 @@ export const SAMPLE_VENDORS: SeedVendorDefinition[] = [
         totalQuantity: 8,
         pricingUnit: "set of 5",
       },
+      {
+        id: "listing-red-carpet-walkway",
+        title: "VIP Red Carpet Runner & Chrome Stanchions",
+        slug: "vip-red-carpet-runner-stanchions",
+        description:
+          "Plush 15-metre event carpet walkway paired with eight polished chrome stanchions and velvet ropes.",
+        category: "Rentals",
+        priceKobo: 3000000,
+        totalQuantity: 4,
+        pricingUnit: "event",
+      },
     ],
   },
   {
@@ -122,7 +147,7 @@ export const SAMPLE_VENDORS: SeedVendorDefinition[] = [
           "Smoky party jollof, fried rice, grilled chicken, beef skewers, and chilled zobo served warm by uniformed staff.",
         category: "Catering",
         priceKobo: 22000000,
-        totalQuantity: 3,
+        totalQuantity: 6,
         pricingUnit: "package",
       },
       {
@@ -134,6 +159,17 @@ export const SAMPLE_VENDORS: SeedVendorDefinition[] = [
         category: "Catering",
         priceKobo: 14500000,
         totalQuantity: 4,
+        pricingUnit: "package",
+      },
+      {
+        id: "listing-chilled-drinks-service",
+        title: "Chilled Drinks, Zobo & Ice Bar (100 Guests)",
+        slug: "chilled-drinks-zobo-ice-bar-100",
+        description:
+          "Assorted soft drinks, bottled water, freshly brewed pineapple-ginger zobo, coolers, ice blocks, and two drink servers.",
+        category: "Catering",
+        priceKobo: 6500000,
+        totalQuantity: 5,
         pricingUnit: "package",
       },
     ],
@@ -180,6 +216,17 @@ export const SAMPLE_VENDORS: SeedVendorDefinition[] = [
           "Custom colour-matched LED uplighting package to transform reception halls and outdoor tents.",
         category: "Sound & DJ",
         priceKobo: 6500000,
+        totalQuantity: 3,
+        pricingUnit: "event",
+      },
+      {
+        id: "listing-cold-sparklers-fog",
+        title: "Cold Sparkler Fountains & Cloud Fog Effect",
+        slug: "cold-sparkler-fountains-cloud-fog",
+        description:
+          "Indoor-safe synchronised sparkler towers and low-lying dance-floor fog for grand entrances.",
+        category: "Sound & DJ",
+        priceKobo: 8500000,
         totalQuantity: 3,
         pricingUnit: "event",
       },
@@ -288,6 +335,17 @@ export const SAMPLE_VENDORS: SeedVendorDefinition[] = [
         totalQuantity: 3,
         pricingUnit: "event",
       },
+      {
+        id: "listing-hardcover-photobook",
+        title: "Luxury 40-Page Linen Event Photobook",
+        slug: "luxury-40-page-linen-photobook",
+        description:
+          "Hand-bound lay-flat keepsake album printed on archival lustre paper with custom embossed cover.",
+        category: "Photography & Video",
+        priceKobo: 5500000,
+        totalQuantity: 10,
+        pricingUnit: "album",
+      },
     ],
   },
   {
@@ -335,6 +393,17 @@ export const SAMPLE_VENDORS: SeedVendorDefinition[] = [
         totalQuantity: 1,
         pricingUnit: "day",
       },
+      {
+        id: "listing-opal-bridal-prep-suite",
+        title: "Private VIP Lounge & Extended Power Hours (4 Hours)",
+        slug: "private-vip-lounge-extended-power",
+        description:
+          "Dedicated air-conditioned changing suite with mirror stations, refreshments table, and late-evening generator coverage.",
+        category: "Venues",
+        priceKobo: 9500000,
+        totalQuantity: 2,
+        pricingUnit: "event",
+      },
     ],
   },
   {
@@ -381,6 +450,17 @@ export const SAMPLE_VENDORS: SeedVendorDefinition[] = [
         priceKobo: 13000000,
         totalQuantity: 4,
         pricingUnit: "package",
+      },
+      {
+        id: "listing-dessert-waffle-bar",
+        title: "Mini Pancakes, Waffle & Gelato Station (100 Guests)",
+        slug: "mini-pancakes-waffle-gelato-station",
+        description:
+          "Live dessert bar with Belgian waffle irons, chocolate fountain, fruit toppings, and artisanal ice cream.",
+        category: "Catering",
+        priceKobo: 11500000,
+        totalQuantity: 3,
+        pricingUnit: "event",
       },
     ],
   },
@@ -605,6 +685,196 @@ export const SAMPLE_VENDORS: SeedVendorDefinition[] = [
         priceKobo: 9500000,
         totalQuantity: 3,
         pricingUnit: "event",
+      },
+    ],
+  },
+];
+
+export const SAMPLE_BUNDLES: SeedBundleDefinition[] = [
+  {
+    id: "bundle-royal-wedding-reception",
+    vendorProfileId: "vendor-royal-events",
+    title: "Complete Tent, Tables & Seating Package",
+    description:
+      "All-in-one outdoor reception setup with our 200-seater white marquee, 40 gold Chiavari chairs, 10 dressed banquet tables, and VIP red-carpet arrival.",
+    priceKobo: 33500000,
+    status: "ACTIVE",
+    items: [
+      {
+        id: "bundle-item-royal-marquee",
+        listingId: "listing-marquee-tent",
+        quantity: 1,
+      },
+      {
+        id: "bundle-item-royal-chairs",
+        listingId: "listing-chiavari-chairs",
+        quantity: 4,
+      },
+      {
+        id: "bundle-item-royal-tables",
+        listingId: "listing-banquet-tables",
+        quantity: 2,
+      },
+      {
+        id: "bundle-item-royal-carpet",
+        listingId: "listing-red-carpet-walkway",
+        quantity: 1,
+      },
+    ],
+  },
+  {
+    id: "bundle-tasty-full-feast",
+    vendorProfileId: "vendor-tasty-bites",
+    title: "100-Guest Party Feast, Small Chops & Drinks Bundle",
+    description:
+      "Full hot Nigerian buffet for 100 guests paired with our live small-chops station and chilled soft drinks and zobo service.",
+    priceKobo: 57500000,
+    status: "ACTIVE",
+    items: [
+      {
+        id: "bundle-item-tasty-buffet",
+        listingId: "listing-jollof-buffet",
+        quantity: 2,
+      },
+      {
+        id: "bundle-item-tasty-chops",
+        listingId: "listing-small-chops-station",
+        quantity: 1,
+      },
+      {
+        id: "bundle-item-tasty-drinks",
+        listingId: "listing-chilled-drinks-service",
+        quantity: 1,
+      },
+    ],
+  },
+  {
+    id: "bundle-velvet-luxury-decor",
+    vendorProfileId: "vendor-velvet-petal",
+    title: "Signature Ballroom Decor Transformation",
+    description:
+      "Bespoke sweetheart stage floral installation, ten fresh-rose table centerpieces, and full ceiling draping with fairy lights.",
+    priceKobo: 51000000,
+    status: "ACTIVE",
+    items: [
+      {
+        id: "bundle-item-velvet-stage",
+        listingId: "listing-luxury-bridal-stage",
+        quantity: 1,
+      },
+      {
+        id: "bundle-item-velvet-centerpieces",
+        listingId: "listing-floral-centerpieces",
+        quantity: 1,
+      },
+      {
+        id: "bundle-item-velvet-drapery",
+        listingId: "listing-drapery-backdrop",
+        quantity: 1,
+      },
+    ],
+  },
+  {
+    id: "bundle-vibetunes-afterparty",
+    vendorProfileId: "vendor-vibetunes",
+    title: "DJ, Sound, Uplighting & First-Dance FX Package",
+    description:
+      "Complete Abuja sound and atmosphere package combining our line-array DJ setup, 16 wireless DMX uplights, and cold sparkler/fog effects.",
+    priceKobo: 26000000,
+    status: "ACTIVE",
+    items: [
+      {
+        id: "bundle-item-vibe-dj",
+        listingId: "listing-pro-dj-rig",
+        quantity: 1,
+      },
+      {
+        id: "bundle-item-vibe-lights",
+        listingId: "listing-ambient-uplighting",
+        quantity: 1,
+      },
+      {
+        id: "bundle-item-vibe-fx",
+        listingId: "listing-cold-sparklers-fog",
+        quantity: 1,
+      },
+    ],
+  },
+  {
+    id: "bundle-lenscraft-memories",
+    vendorProfileId: "vendor-lenscraft",
+    title: "Full Coverage, 360° Booth & Photobook Bundle",
+    description:
+      "Every memory captured from morning prep to the afterparty, with a spinning 360° guest booth and a 40-page linen keepsake album.",
+    priceKobo: 39500000,
+    status: "ACTIVE",
+    items: [
+      {
+        id: "bundle-item-lens-coverage",
+        listingId: "listing-full-day-photo-video",
+        quantity: 1,
+      },
+      {
+        id: "bundle-item-lens-booth",
+        listingId: "listing-360-photobooth",
+        quantity: 1,
+      },
+      {
+        id: "bundle-item-lens-album",
+        listingId: "listing-hardcover-photobook",
+        quantity: 1,
+      },
+    ],
+  },
+  {
+    id: "bundle-opal-ceremony-reception",
+    vendorProfileId: "vendor-opal-atrium",
+    title: "Garden Ceremony + Grand Ballroom All-Day Venue",
+    description:
+      "Exclusive full-day access to both the waterfront ceremony lawn and 500-guest indoor ballroom, plus VIP lounge and extended power hours.",
+    priceKobo: 125000000,
+    status: "ACTIVE",
+    items: [
+      {
+        id: "bundle-item-opal-lawn",
+        listingId: "listing-opal-garden-lawn",
+        quantity: 1,
+      },
+      {
+        id: "bundle-item-opal-hall",
+        listingId: "listing-opal-main-hall",
+        quantity: 1,
+      },
+      {
+        id: "bundle-item-opal-suite",
+        listingId: "listing-opal-bridal-prep-suite",
+        quantity: 1,
+      },
+    ],
+  },
+  {
+    id: "bundle-savannah-cocktail-grill",
+    vendorProfileId: "vendor-savannah-grill",
+    title: "Abuja Sundowner Grill, Cocktail & Dessert Station",
+    description:
+      "Interactive evening reception trio featuring our LED mobile cocktail bar, live suya & asun grill station, and waffle & gelato bar for 100 guests.",
+    priceKobo: 35000000,
+    status: "ACTIVE",
+    items: [
+      {
+        id: "bundle-item-savannah-cocktails",
+        listingId: "listing-abuja-cocktail-bar",
+        quantity: 1,
+      },
+      {
+        id: "bundle-item-savannah-suya",
+        listingId: "listing-suya-platter-service",
+        quantity: 1,
+      },
+      {
+        id: "bundle-item-savannah-dessert",
+        listingId: "listing-dessert-waffle-bar",
+        quantity: 1,
       },
     ],
   },

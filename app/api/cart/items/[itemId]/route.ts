@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { db } from "@/app/lib/db";
 import { getCurrentUser } from "@/app/lib/session";
 import {
+  buildCartSummary,
   checkListingAvailability,
   GUEST_CART_COOKIE_NAME,
   parseBookingDate,
@@ -49,117 +50,6 @@ async function getCartId() {
   return { cartId: cart?.id ?? null };
 }
 
-async function getCartSummary(cartId: string) {
-  const cart = await db.cart.findUnique({
-    where: { id: cartId },
-    include: {
-      items: {
-        orderBy: {
-          createdAt: "desc",
-        },
-        include: {
-          listing: {
-            select: {
-              id: true,
-              title: true,
-              slug: true,
-              category: true,
-              priceKobo: true,
-              totalQuantity: true,
-              pricingUnit: true,
-              status: true,
-              isAvailable: true,
-              vendorProfile: {
-                select: {
-                  id: true,
-                  businessName: true,
-                },
-              },
-            },
-          },
-        },
-      },
-    },
-  });
-
-  if (!cart) return null;
-
-  const items = await Promise.all(
-    cart.items.map(async (item) => {
-      const parsedStart = parseBookingDate(item.startDate);
-      const parsedEnd = parseBookingDate(item.endDate);
-      const hasRequiredBookingDetails = Boolean(
-        parsedStart && parsedEnd && item.quantity >= 1
-      );
-
-      let availability = {
-        available:
-          item.listing.status === "ACTIVE" && item.listing.isAvailable,
-        remainingQuantity: item.listing.totalQuantity ?? 1,
-        reason: null as string | null,
-      };
-
-      if (parsedStart && parsedEnd) {
-        const check = await checkListingAvailability(db, {
-          listingId: item.listing.id,
-          startDate: parsedStart,
-          endDate: parsedEnd,
-          quantity: item.quantity,
-        });
-        availability = {
-          available: check.available,
-          remainingQuantity: check.remainingQuantity,
-          reason: check.reason,
-        };
-      }
-
-      return {
-        id: item.id,
-        listing: {
-          id: item.listing.id,
-          title: item.listing.title,
-          slug: item.listing.slug,
-          category: item.listing.category,
-          priceKobo: item.listing.priceKobo,
-          totalQuantity: item.listing.totalQuantity ?? 1,
-          pricingUnit: item.listing.pricingUnit,
-          status: item.listing.status,
-          isAvailable: item.listing.isAvailable,
-          vendor: {
-            id: item.listing.vendorProfile.id,
-            businessName: item.listing.vendorProfile.businessName,
-          },
-        },
-        quantity: item.quantity,
-        isSelected: item.isSelected,
-        startDate: item.startDate,
-        endDate: item.endDate,
-        hasRequiredBookingDetails,
-        availability,
-        lineTotalKobo: item.listing.priceKobo * item.quantity,
-      };
-    })
-  );
-
-  return {
-    id: cart.id,
-    items,
-    itemCount: items.reduce((total, item) => total + item.quantity, 0),
-    selectedItemCount: items.reduce(
-      (total, item) => total + (item.isSelected ? item.quantity : 0),
-      0
-    ),
-    subtotalKobo: items.reduce(
-      (total, item) => total + item.lineTotalKobo,
-      0
-    ),
-    selectedSubtotalKobo: items.reduce(
-      (total, item) =>
-        total + (item.isSelected ? item.lineTotalKobo : 0),
-      0
-    ),
-  };
-}
 
 // UPDATE CART ITEM BOOKING DETAILS (DATES, QUANTITY) AND/OR SELECTION
 export async function PATCH(request: Request, context: RouteContext) {
@@ -352,7 +242,7 @@ export async function PATCH(request: Request, context: RouteContext) {
       data: updateData,
     });
 
-    const updatedCart = await getCartSummary(cartAccess.cartId);
+    const updatedCart = await buildCartSummary(cartAccess.cartId);
 
     return NextResponse.json({
       message: "Cart item updated successfully.",
@@ -407,7 +297,7 @@ export async function DELETE(request: Request, context: RouteContext) {
       where: { id: existingItem.id },
     });
 
-    const updatedCart = await getCartSummary(cartAccess.cartId);
+    const updatedCart = await buildCartSummary(cartAccess.cartId);
 
     return NextResponse.json({
       message: "Item removed from cart successfully.",

@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { db } from "@/app/lib/db";
 import { getCurrentUser } from "@/app/lib/session";
 import {
+  allocateBundleItemTotals,
   checkListingAvailability,
   parseBookingDate,
   releaseConsumedCheckoutSession,
@@ -69,36 +70,85 @@ export async function POST(request: Request) {
     }
 
     const { session, paymentReference } = verification;
+    const sessionBundles = session.bundles ?? [];
 
     try {
       const createdBookings = await db.$transaction(async (tx) => {
         const cartItemIds = session.items.map((item) => item.cartItemId);
+        const cartBundleIds = sessionBundles.map((b) => b.cartBundleId);
 
         // Re-verify cart items still exist and match the verified checkout snapshot
-        const currentCartItems = await tx.cartItem.findMany({
-          where: {
-            id: { in: cartItemIds },
-            cartId: session.cartId,
-          },
-          include: {
-            listing: {
-              select: {
-                id: true,
-                title: true,
-                priceKobo: true,
-                vendorProfileId: true,
-                status: true,
-                isAvailable: true,
-              },
-            },
-          },
-        });
+        const currentCartItems =
+          cartItemIds.length > 0
+            ? await tx.cartItem.findMany({
+                where: {
+                  id: { in: cartItemIds },
+                  cartId: session.cartId,
+                },
+                include: {
+                  listing: {
+                    select: {
+                      id: true,
+                      title: true,
+                      priceKobo: true,
+                      vendorProfileId: true,
+                      status: true,
+                      isAvailable: true,
+                    },
+                  },
+                },
+              })
+            : [];
 
-        if (currentCartItems.length !== session.items.length) {
+        const currentCartBundles =
+          cartBundleIds.length > 0
+            ? await tx.cartBundle.findMany({
+                where: {
+                  id: { in: cartBundleIds },
+                  cartId: session.cartId,
+                },
+                include: {
+                  vendorBundle: {
+                    select: {
+                      id: true,
+                      status: true,
+                    },
+                  },
+                  items: {
+                    include: {
+                      listing: {
+                        select: {
+                          id: true,
+                          title: true,
+                          priceKobo: true,
+                          vendorProfileId: true,
+                          status: true,
+                          isAvailable: true,
+                        },
+                      },
+                    },
+                  },
+                },
+              })
+            : [];
+
+        if (
+          currentCartItems.length !== session.items.length ||
+          currentCartBundles.length !== sessionBundles.length
+        ) {
           throw new Error("CART_CHANGED");
         }
 
-        // Recheck availability & inventory inside transaction before confirming PAID bookings
+        type DemandEntry = {
+          label: string;
+          listingId: string;
+          startDate: Date;
+          endDate: Date;
+          quantity: number;
+        };
+
+        const demandEntries: DemandEntry[] = [];
+
         for (const item of currentCartItems) {
           const startDate = parseBookingDate(item.startDate);
           const endDate = parseBookingDate(item.endDate);
@@ -107,14 +157,48 @@ export async function POST(request: Request) {
             throw new Error("MISSING_DATES");
           }
 
-          const combinedQtyForRange = currentCartItems.reduce((sum, other) => {
-            if (other.listingId !== item.listingId) return sum;
-            const oStart = parseBookingDate(other.startDate);
-            const oEnd = parseBookingDate(other.endDate);
-            if (!oStart || !oEnd) return sum;
+          demandEntries.push({
+            label: item.listing.title,
+            listingId: item.listingId,
+            startDate,
+            endDate,
+            quantity: item.quantity,
+          });
+        }
+
+        const bundleSnapshotMap = new Map(
+          sessionBundles.map((b) => [b.cartBundleId, b])
+        );
+
+        for (const bundle of currentCartBundles) {
+          const snapshot = bundleSnapshotMap.get(bundle.id);
+          if (!snapshot) {
+            throw new Error("CART_CHANGED");
+          }
+          const startDate = parseBookingDate(snapshot.startDate);
+          const endDate = parseBookingDate(snapshot.endDate);
+          if (!startDate || !endDate) {
+            throw new Error("MISSING_DATES");
+          }
+
+          for (const entry of bundle.items) {
+            demandEntries.push({
+              label: `${bundle.title} (${entry.listing.title})`,
+              listingId: entry.listingId,
+              startDate,
+              endDate,
+              quantity: entry.quantity * bundle.quantity,
+            });
+          }
+        }
+
+        // Recheck availability & inventory inside transaction before confirming PAID bookings
+        for (const demand of demandEntries) {
+          const combinedQtyForRange = demandEntries.reduce((sum, other) => {
+            if (other.listingId !== demand.listingId) return sum;
             if (
-              oStart.getTime() <= endDate.getTime() &&
-              oEnd.getTime() >= startDate.getTime()
+              other.startDate.getTime() <= demand.endDate.getTime() &&
+              other.endDate.getTime() >= demand.startDate.getTime()
             ) {
               return sum + other.quantity;
             }
@@ -122,15 +206,15 @@ export async function POST(request: Request) {
           }, 0);
 
           const availability = await checkListingAvailability(tx, {
-            listingId: item.listingId,
-            startDate,
-            endDate,
+            listingId: demand.listingId,
+            startDate: demand.startDate,
+            endDate: demand.endDate,
             quantity: combinedQtyForRange,
           });
 
           if (!availability.available) {
             throw new Error(
-              `AVAILABILITY_CONFLICT:${item.listing.title}: ${
+              `AVAILABILITY_CONFLICT:${demand.label}: ${
                 availability.reason || "No longer available."
               }`
             );
@@ -138,6 +222,7 @@ export async function POST(request: Request) {
         }
 
         const bookings = [];
+
         for (const item of currentCartItems) {
           const startDate = parseBookingDate(item.startDate)!;
           const endDate = parseBookingDate(item.endDate)!;
@@ -159,12 +244,58 @@ export async function POST(request: Request) {
           bookings.push(booking);
         }
 
-        await tx.cartItem.deleteMany({
-          where: {
-            id: { in: cartItemIds },
-            cartId: session.cartId,
-          },
-        });
+        for (const bundle of currentCartBundles) {
+          const snapshot = bundleSnapshotMap.get(bundle.id)!;
+          const startDate = parseBookingDate(snapshot.startDate)!;
+          const endDate = parseBookingDate(snapshot.endDate)!;
+          const bundleLineTotal = bundle.packagePriceKobo * bundle.quantity;
+          const allocations = allocateBundleItemTotals(
+            bundleLineTotal,
+            bundle.items.map((entry) => ({
+              quantity: entry.quantity,
+              unitPriceKobo: entry.unitPriceKobo,
+            }))
+          );
+
+          for (let i = 0; i < bundle.items.length; i++) {
+            const entry = bundle.items[i];
+            const totalItemQty = entry.quantity * bundle.quantity;
+            const allocatedPriceKobo = allocations[i] ?? 0;
+
+            const booking = await tx.booking.create({
+              data: {
+                customerId: currentUser.id,
+                vendorProfileId: entry.listing.vendorProfileId,
+                listingId: entry.listingId,
+                startDate,
+                endDate,
+                quantity: totalItemQty,
+                totalPriceKobo: allocatedPriceKobo,
+                status: "PAID",
+              },
+            });
+
+            bookings.push(booking);
+          }
+        }
+
+        if (cartItemIds.length > 0) {
+          await tx.cartItem.deleteMany({
+            where: {
+              id: { in: cartItemIds },
+              cartId: session.cartId,
+            },
+          });
+        }
+
+        if (cartBundleIds.length > 0) {
+          await tx.cartBundle.deleteMany({
+            where: {
+              id: { in: cartBundleIds },
+              cartId: session.cartId,
+            },
+          });
+        }
 
         return bookings;
       });

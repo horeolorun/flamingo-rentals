@@ -1,12 +1,21 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { Package, Tag } from "lucide-react";
 
 import SearchBar from "@/components/SearchBar";
 import VendorCard from "@/components/VendorCard";
 import { db, ensureSampleVendors } from "@/app/lib/db";
 
 export const dynamic = "force-dynamic";
+
+function formatNaira(priceKobo: number) {
+  return new Intl.NumberFormat("en-NG", {
+    style: "currency",
+    currency: "NGN",
+    maximumFractionDigits: 0,
+  }).format(priceKobo / 100);
+}
 
 const categories = [
   {
@@ -56,19 +65,64 @@ export default async function Home() {
   */
   await ensureSampleVendors();
 
-  const vendorProfiles = await db.vendorProfile.findMany({
-    include: {
-      user: true,
-      listings: {
-        where: {
-          isAvailable: true,
+  const [vendorProfiles, sampleBundles] = await Promise.all([
+    db.vendorProfile.findMany({
+      include: {
+        user: true,
+        listings: {
+          where: {
+            isAvailable: true,
+          },
         },
       },
-    },
-    orderBy: {
-      createdAt: "desc",
-    },
-  });
+      orderBy: {
+        createdAt: "desc",
+      },
+    }),
+    db.vendorBundle.findMany({
+      where: {
+        status: "ACTIVE",
+        vendorProfile: {
+          kycStatus: "VERIFIED",
+          user: {
+            status: "ACTIVE",
+          },
+        },
+        items: {
+          some: {},
+          every: {
+            listing: {
+              status: "ACTIVE",
+              isAvailable: true,
+            },
+          },
+        },
+      },
+      take: 3,
+      include: {
+        vendorProfile: {
+          select: {
+            id: true,
+            businessName: true,
+          },
+        },
+        items: {
+          include: {
+            listing: {
+              select: {
+                id: true,
+                title: true,
+                priceKobo: true,
+              },
+            },
+          },
+        },
+      },
+      orderBy: {
+        createdAt: "desc",
+      },
+    }),
+  ]);
 
   const featuredVendors = vendorProfiles
     .filter(
@@ -322,6 +376,115 @@ export default async function Home() {
           )}
         </div>
       </section>
+
+      {/* ====================================== */}
+      {/* FEATURED PACKAGES */}
+      {/* ====================================== */}
+      {sampleBundles.length > 0 && (
+        <section className="mx-auto max-w-7xl px-6 pt-20 pb-4">
+          <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+            <div>
+              <p className="text-sm font-semibold uppercase tracking-wide text-[#B60152]">
+                Save on bundles
+              </p>
+
+              <h2 className="mt-2 text-3xl font-bold text-gray-900 md:text-4xl">
+                Curated event packages
+              </h2>
+
+              <p className="mt-3 max-w-2xl text-gray-500">
+                Book ready-made vendor bundles that combine essential event
+                services at a discounted package price.
+              </p>
+            </div>
+
+            <Link
+              href="/customer/bundles"
+              className="text-sm font-semibold text-[#B60152] transition hover:text-[#C40032]"
+            >
+              Browse all packages →
+            </Link>
+          </div>
+
+          <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {sampleBundles.map((bundle) => {
+              const regularPriceKobo = bundle.items.reduce(
+                (sum, item) => sum + item.listing.priceKobo * item.quantity,
+                0
+              );
+              const savingsKobo = Math.max(
+                0,
+                regularPriceKobo - bundle.priceKobo
+              );
+
+              return (
+                <Link
+                  key={bundle.id}
+                  href={`/customer/vendors/${bundle.vendorProfile.id}`}
+                  className="group flex flex-col justify-between rounded-3xl border border-[#EAC6D5] bg-white p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-[#B60152]/40 hover:shadow-lg hover:shadow-[#B60152]/5"
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#FCEBF2] px-3 py-1 text-xs font-semibold text-[#B60152]">
+                        <Package className="h-3.5 w-3.5" />
+                        {bundle.vendorProfile.businessName || "Package"}
+                      </span>
+
+                      {savingsKobo > 0 && (
+                        <span className="inline-flex items-center gap-1 rounded-lg bg-green-50 px-2.5 py-1 text-xs font-bold text-green-700">
+                          <Tag className="h-3 w-3" />
+                          Save {formatNaira(savingsKobo)}
+                        </span>
+                      )}
+                    </div>
+
+                    <h3 className="mt-4 text-xl font-bold text-gray-900 transition group-hover:text-[#B60152]">
+                      {bundle.title}
+                    </h3>
+
+                    {bundle.description && (
+                      <p className="mt-2 line-clamp-2 text-sm leading-6 text-gray-500">
+                        {bundle.description}
+                      </p>
+                    )}
+
+                    <ul className="mt-4 space-y-1 rounded-2xl bg-[#FFF9FB] p-3.5 text-xs text-gray-700">
+                      {bundle.items.slice(0, 3).map((entry) => (
+                        <li
+                          key={entry.id}
+                          className="flex items-center justify-between gap-2"
+                        >
+                          <span className="truncate">{entry.listing.title}</span>
+                          <span className="shrink-0 font-semibold text-[#B60152]">
+                            × {entry.quantity}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div className="mt-5 flex items-baseline justify-between border-t border-[#F0E3E9] pt-4">
+                    <div>
+                      <p className="text-xl font-bold text-gray-900">
+                        {formatNaira(bundle.priceKobo)}
+                      </p>
+                      {savingsKobo > 0 && (
+                        <p className="text-xs text-gray-400 line-through">
+                          {formatNaira(regularPriceKobo)}
+                        </p>
+                      )}
+                    </div>
+
+                    <span className="text-sm font-semibold text-[#B60152]">
+                      View package →
+                    </span>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       {/* ====================================== */}
       {/* HOW IT WORKS */}

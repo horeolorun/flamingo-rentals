@@ -1,6 +1,6 @@
 import "dotenv/config";
 import { db } from "../app/lib/db";
-import { SAMPLE_VENDORS } from "../app/data/seedVendors";
+import { SAMPLE_BUNDLES, SAMPLE_VENDORS } from "../app/data/seedVendors";
 
 async function main() {
   for (const entry of SAMPLE_VENDORS) {
@@ -97,12 +97,50 @@ async function main() {
     }
   }
 
-  console.log(`Seeded ${SAMPLE_VENDORS.length} sample vendors.`);
+  for (const bundle of SAMPLE_BUNDLES) {
+    const existing = await db.vendorBundle.findUnique({
+      where: { id: bundle.id },
+    });
+
+    if (existing) {
+      await db.vendorBundle.update({
+        where: { id: bundle.id },
+        data: {
+          title: bundle.title,
+          description: bundle.description,
+          priceKobo: bundle.priceKobo,
+          status: bundle.status,
+        },
+      });
+    } else {
+      await db.vendorBundle.create({
+        data: {
+          id: bundle.id,
+          vendorProfileId: bundle.vendorProfileId,
+          title: bundle.title,
+          description: bundle.description,
+          priceKobo: bundle.priceKobo,
+          status: bundle.status,
+          items: {
+            create: bundle.items.map((item) => ({
+              id: item.id,
+              listingId: item.listingId,
+              quantity: item.quantity,
+            })),
+          },
+        },
+      });
+    }
+  }
+
+  console.log(
+    `Seeded ${SAMPLE_VENDORS.length} sample vendors and ${SAMPLE_BUNDLES.length} sample bundles.`
+  );
 }
 
 main()
   .catch((error) => {
-    console.error("Failed to seed sample vendors:", error);
+    console.error("Failed to seed sample vendors and bundles:", error);
     process.exit(1);
   })
   .finally(async () => {

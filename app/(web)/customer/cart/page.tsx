@@ -8,11 +8,19 @@ import {
   Calendar,
   CreditCard,
   Edit3,
+  Package,
   ShieldCheck,
+  Tag,
   Trash2,
   X,
 } from "lucide-react";
 import BookingDetailsModal from "@/components/customer/BookingDetailsModal";
+import BundleDetailsModal from "@/components/customer/BundleDetailsModal";
+import {
+  readStoredBundleDates,
+  removeStoredBundleDates,
+  type StoredBundleDateRange,
+} from "@/app/lib/bundleDates";
 
 type CartItem = {
   id: string;
@@ -44,9 +52,44 @@ type CartItem = {
   lineTotalKobo: number;
 };
 
+type CartBundleItem = {
+  id: string;
+  listingId: string;
+  title: string;
+  slug: string;
+  category: string;
+  quantity: number;
+  unitPriceKobo: number;
+  pricingUnit: string | null;
+  totalQuantity: number;
+  status: "DRAFT" | "ACTIVE" | "INACTIVE";
+  isAvailable: boolean;
+};
+
+type CartBundle = {
+  id: string;
+  type: "VENDOR" | "CUSTOMER";
+  vendorBundleId: string | null;
+  title: string;
+  packagePriceKobo: number;
+  regularPriceKobo: number;
+  savingsKobo: number;
+  quantity: number;
+  isSelected: boolean;
+  maxQuantity: number;
+  isPackageAvailable: boolean;
+  lineTotalKobo: number;
+  vendor: {
+    id: string;
+    businessName: string | null;
+  } | null;
+  items: CartBundleItem[];
+};
+
 type CartData = {
   id: string;
   items: CartItem[];
+  bundles?: CartBundle[];
   itemCount: number;
   selectedItemCount: number;
   subtotalKobo: number;
@@ -61,6 +104,14 @@ type CheckoutSessionData = {
   items: {
     cartItemId: string;
     listingId: string;
+    title: string;
+    quantity: number;
+    lineTotalKobo: number;
+    startDate: string;
+    endDate: string;
+  }[];
+  bundles?: {
+    cartBundleId: string;
     title: string;
     quantity: number;
     lineTotalKobo: number;
@@ -92,10 +143,14 @@ export default function CustomerCartPage() {
   const router = useRouter();
 
   const [cart, setCart] = useState<CartData | null>(null);
+  const [bundleDates, setBundleDates] = useState<
+    Record<string, StoredBundleDateRange>
+  >({});
   const [isLoading, setIsLoading] = useState(true);
   const [loadingItemId, setLoadingItemId] = useState<string | null>(null);
   const [confirmRemoveId, setConfirmRemoveId] = useState<string | null>(null);
   const [editingItem, setEditingItem] = useState<CartItem | null>(null);
+  const [editingBundle, setEditingBundle] = useState<CartBundle | null>(null);
   const [checkoutSession, setCheckoutSession] =
     useState<CheckoutSessionData | null>(null);
   const [isStartingCheckout, setIsStartingCheckout] = useState(false);
@@ -118,6 +173,7 @@ export default function CustomerCartPage() {
 
       setError("");
       setCart(result.data);
+      setBundleDates(readStoredBundleDates());
     } catch (err) {
       console.error("Load cart error:", err);
       setError(
@@ -141,6 +197,7 @@ export default function CustomerCartPage() {
           throw new Error(result.message || "Could not load your cart.");
         }
         setCart(result.data);
+        setBundleDates(readStoredBundleDates());
       })
       .catch((err) => {
         if (!active) return;
@@ -192,6 +249,41 @@ export default function CustomerCartPage() {
     }
   }
 
+  async function updateCartBundleSelection(
+    cartBundleId: string,
+    isSelected: boolean
+  ) {
+    setLoadingItemId(cartBundleId);
+    setError("");
+    setNotice("");
+
+    try {
+      const response = await fetch(`/api/cart/bundles/${cartBundleId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ isSelected }),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.message || "Could not update package.");
+      }
+
+      setCart(result.data);
+      window.dispatchEvent(new Event("flamingo:cart-updated"));
+    } catch (err) {
+      console.error("Bundle selection error:", err);
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Could not update this package."
+      );
+    } finally {
+      setLoadingItemId(null);
+    }
+  }
+
   async function removeCartItem(itemId: string) {
     setLoadingItemId(itemId);
     setError("");
@@ -221,6 +313,37 @@ export default function CustomerCartPage() {
     }
   }
 
+  async function removeCartBundle(cartBundleId: string) {
+    setLoadingItemId(cartBundleId);
+    setError("");
+    setNotice("");
+
+    try {
+      const response = await fetch(`/api/cart/bundles/${cartBundleId}`, {
+        method: "DELETE",
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.message || "Could not remove this package.");
+      }
+
+      removeStoredBundleDates(cartBundleId);
+      setBundleDates(readStoredBundleDates());
+      setConfirmRemoveId(null);
+      setCart(result.data);
+      window.dispatchEvent(new Event("flamingo:cart-updated"));
+    } catch (err) {
+      console.error("Remove cart bundle error:", err);
+      setError(
+        err instanceof Error ? err.message : "Could not remove this package."
+      );
+    } finally {
+      setLoadingItemId(null);
+    }
+  }
+
   async function handleStartCheckout() {
     if (!cart || cart.selectedItemCount === 0) return;
 
@@ -231,6 +354,8 @@ export default function CustomerCartPage() {
     try {
       const response = await fetch("/api/bookings/checkout", {
         method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ bundleDates }),
       });
 
       const result = await response.json();
@@ -261,6 +386,10 @@ export default function CustomerCartPage() {
     setIsVerifyingPayment(true);
 
     try {
+      const verifiedBundleIds = (checkoutSession.bundles ?? []).map(
+        (b) => b.cartBundleId
+      );
+
       const response = await fetch("/api/bookings/verify", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -278,6 +407,10 @@ export default function CustomerCartPage() {
         return;
       }
 
+      for (const id of verifiedBundleIds) {
+        removeStoredBundleDates(id);
+      }
+
       setCheckoutSession(null);
       window.dispatchEvent(new Event("flamingo:cart-updated"));
       router.push("/customer/bookings?confirmed=1");
@@ -289,23 +422,32 @@ export default function CustomerCartPage() {
     }
   }
 
-  const selectedItems = cart?.items.filter((item) => item.isSelected) ?? [];
+  const cartItems = cart?.items ?? [];
+  const cartBundles = cart?.bundles ?? [];
+  const isCartEmpty = cartItems.length === 0 && cartBundles.length === 0;
 
-  const hasUnavailableSelectedItem = selectedItems.some(
-    (item) =>
-      item.listing.status !== "ACTIVE" ||
-      !item.listing.isAvailable ||
-      (item.hasRequiredBookingDetails && !item.availability.available)
-  );
+  const selectedItems = cartItems.filter((item) => item.isSelected);
+  const selectedBundles = cartBundles.filter((bundle) => bundle.isSelected);
 
-  const hasIncompleteSelectedItem = selectedItems.some(
-    (item) => !item.hasRequiredBookingDetails
-  );
+  const hasUnavailableSelectedItem =
+    selectedItems.some(
+      (item) =>
+        item.listing.status !== "ACTIVE" ||
+        !item.listing.isAvailable ||
+        (item.hasRequiredBookingDetails && !item.availability.available)
+    ) || selectedBundles.some((bundle) => !bundle.isPackageAvailable);
+
+  const hasIncompleteSelectedItem =
+    selectedItems.some((item) => !item.hasRequiredBookingDetails) ||
+    selectedBundles.some((bundle) => {
+      const stored = bundleDates[bundle.id];
+      return !stored?.startDate || !stored?.endDate;
+    });
 
   const allSelected =
-    !!cart &&
-    cart.items.length > 0 &&
-    cart.items.every((item) => item.isSelected);
+    !isCartEmpty &&
+    cartItems.every((item) => item.isSelected) &&
+    cartBundles.every((bundle) => bundle.isSelected);
 
   function toggleAllItems() {
     if (!cart) return;
@@ -316,9 +458,15 @@ export default function CustomerCartPage() {
       setError("");
       setNotice("");
 
-      for (const item of cart.items) {
+      for (const item of cartItems) {
         if (item.isSelected !== nextSelection) {
           await updateCartItemSelection(item.id, nextSelection);
+        }
+      }
+
+      for (const bundle of cartBundles) {
+        if (bundle.isSelected !== nextSelection) {
+          await updateCartBundleSelection(bundle.id, nextSelection);
         }
       }
     })();
@@ -355,8 +503,8 @@ export default function CustomerCartPage() {
                 Your Cart
               </h1>
               <p className="mt-2 text-sm text-gray-500">
-                Complete booking dates and quantity for each item before
-                proceeding to payment.
+                Complete booking dates and quantity for each item and package
+                before proceeding to payment.
               </p>
             </div>
 
@@ -395,7 +543,7 @@ export default function CustomerCartPage() {
         )}
 
         {/* EMPTY CART */}
-        {!cart || cart.items.length === 0 ? (
+        {isCartEmpty ? (
           <div className="rounded-3xl border border-[#F0E3E9] bg-white px-6 py-16 text-center shadow-sm">
             <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-[#FFF0F5] text-4xl">
               🛒
@@ -406,20 +554,28 @@ export default function CustomerCartPage() {
             </h2>
 
             <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-gray-500">
-              You have not added any rentals or services yet. Explore our
-              vendors to find what you need for your event.
+              You have not added any rentals, services, or packages yet.
+              Explore our vendors and curated bundles for your event.
             </p>
 
-            <Link
-              href="/customer/vendors"
-              className="mt-7 inline-flex items-center justify-center rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-primary-dark"
-            >
-              Explore Vendors
-            </Link>
+            <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+              <Link
+                href="/customer/bundles"
+                className="inline-flex items-center justify-center rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-primary-dark"
+              >
+                Explore Packages
+              </Link>
+              <Link
+                href="/customer/vendors"
+                className="inline-flex items-center justify-center rounded-xl border border-[#EAD5DF] bg-white px-6 py-3 text-sm font-semibold text-primary shadow-sm transition hover:bg-[#FCEBF2]"
+              >
+                Explore Vendors
+              </Link>
+            </div>
           </div>
         ) : (
           <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
-            {/* CART ITEMS */}
+            {/* CART ITEMS & BUNDLES */}
             <section className="space-y-4">
               {/* SELECT ALL */}
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#F0E3E9] bg-white px-5 py-4 shadow-sm">
@@ -431,16 +587,202 @@ export default function CustomerCartPage() {
                     disabled={loadingItemId !== null}
                     className="h-4 w-4 accent-[#B60152]"
                   />
-                  Select all items
+                  Select all items & packages
                 </label>
 
                 <span className="text-xs text-gray-500">
-                  {cart.selectedItemCount} of {cart.itemCount} units selected
+                  {cart?.selectedItemCount ?? 0} of {cart?.itemCount ?? 0} units
+                  selected
                 </span>
               </div>
 
+              {/* PACKAGES / BUNDLES */}
+              {cartBundles.map((bundle) => {
+                const storedDates = bundleDates[bundle.id];
+                const hasDates = Boolean(
+                  storedDates?.startDate && storedDates?.endDate
+                );
+                const isUpdating = loadingItemId === bundle.id;
+
+                return (
+                  <article
+                    key={bundle.id}
+                    className={`rounded-2xl border border-[#EAC6D5] bg-white p-5 shadow-sm transition ${
+                      !bundle.isSelected ? "opacity-75" : ""
+                    }`}
+                  >
+                    <div className="flex flex-col gap-4 sm:flex-row">
+                      <div className="flex items-start gap-3">
+                        <input
+                          type="checkbox"
+                          checked={bundle.isSelected}
+                          onChange={(event) =>
+                            updateCartBundleSelection(
+                              bundle.id,
+                              event.target.checked
+                            )
+                          }
+                          disabled={isUpdating || loadingItemId !== null}
+                          aria-label={`Select ${bundle.title}`}
+                          className="mt-2 h-4 w-4 shrink-0 accent-[#B60152]"
+                        />
+
+                        <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-xl bg-[#FCEBF2] text-[#B60152] sm:hidden">
+                          <Package className="h-8 w-8" />
+                        </div>
+                      </div>
+
+                      <div className="hidden h-24 w-24 shrink-0 items-center justify-center rounded-xl bg-[#FCEBF2] text-[#B60152] sm:flex">
+                        <Package className="h-9 w-9" />
+                      </div>
+
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-start justify-between gap-3">
+                          <div>
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="inline-flex items-center gap-1 rounded-md bg-[#FCEBF2] px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-[#B60152]">
+                                Package Bundle
+                              </span>
+                              {bundle.savingsKobo > 0 && (
+                                <span className="inline-flex items-center gap-1 rounded-md bg-green-50 px-2 py-0.5 text-[11px] font-bold text-green-700">
+                                  <Tag className="h-3 w-3" />
+                                  Save{" "}
+                                  {formatPrice(
+                                    bundle.savingsKobo * bundle.quantity
+                                  )}
+                                </span>
+                              )}
+                            </div>
+
+                            <h3 className="mt-1.5 text-lg font-bold text-gray-900">
+                              {bundle.title}
+                            </h3>
+
+                            {bundle.vendor?.businessName && (
+                              <p className="mt-1 text-sm text-gray-500">
+                                Vendor: {bundle.vendor.businessName}
+                              </p>
+                            )}
+                          </div>
+
+                          <div className="text-left sm:text-right">
+                            <p className="text-lg font-bold text-gray-900">
+                              {formatPrice(bundle.lineTotalKobo)}
+                            </p>
+                            <p className="mt-1 text-xs text-gray-500">
+                              {formatPrice(bundle.packagePriceKobo)} / package ×{" "}
+                              {bundle.quantity}
+                            </p>
+                            {bundle.savingsKobo > 0 && (
+                              <p className="text-xs text-gray-400 line-through">
+                                {formatPrice(
+                                  bundle.regularPriceKobo * bundle.quantity
+                                )}
+                              </p>
+                            )}
+                          </div>
+                        </div>
+
+                        {/* INCLUDED ITEMS LIST */}
+                        <div className="mt-3 rounded-xl border border-[#F5EAF0] bg-[#FFF9FB] px-3.5 py-2.5">
+                          <p className="text-[11px] font-bold uppercase tracking-wide text-[#8A526C]">
+                            Included services ({bundle.items.length})
+                          </p>
+                          <ul className="mt-1.5 space-y-1 text-xs text-[#29232A]">
+                            {bundle.items.map((entry) => (
+                              <li
+                                key={entry.id}
+                                className="flex items-center justify-between gap-2"
+                              >
+                                <span>{entry.title}</span>
+                                <span className="shrink-0 font-semibold text-[#B60152]">
+                                  × {entry.quantity * bundle.quantity}
+                                </span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+
+                        {/* BOOKING DETAILS STATUS */}
+                        <div className="mt-3 flex flex-wrap items-center gap-2">
+                          <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#FFF6F9] px-3 py-1.5 text-xs font-semibold text-[#29232A]">
+                            Qty: {bundle.quantity}{" "}
+                            {bundle.quantity === 1 ? "package" : "packages"}
+                          </span>
+
+                          {hasDates ? (
+                            <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#FCEBF2] px-3 py-1.5 text-xs font-semibold text-[#B60152]">
+                              <Calendar className="h-3.5 w-3.5" />
+                              {formatDate(storedDates.startDate)} –{" "}
+                              {formatDate(storedDates.endDate)}
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-1.5 rounded-lg border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-800">
+                              <AlertCircle className="h-3.5 w-3.5" />
+                              Event dates required before checkout
+                            </span>
+                          )}
+                        </div>
+
+                        {!bundle.isPackageAvailable && (
+                          <p className="mt-3 flex items-center gap-1.5 text-xs font-semibold text-red-600">
+                            <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+                            One or more services in this package are currently
+                            unavailable for this quantity.
+                          </p>
+                        )}
+
+                        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#F0E3E9] pt-3.5">
+                          <button
+                            type="button"
+                            onClick={() => setEditingBundle(bundle)}
+                            disabled={isUpdating || loadingItemId !== null}
+                            className="inline-flex items-center gap-1.5 rounded-xl border border-[#EAC6D5] bg-[#FFF9FB] px-3.5 py-2 text-xs font-semibold text-[#B60152] transition hover:bg-[#FCEBF2] disabled:opacity-40"
+                          >
+                            <Edit3 className="h-3.5 w-3.5" />
+                            {hasDates
+                              ? "Edit package details"
+                              : "Add event dates & quantity"}
+                          </button>
+
+                          {confirmRemoveId === bundle.id ? (
+                            <div className="flex items-center gap-2">
+                              <button
+                                type="button"
+                                onClick={() => removeCartBundle(bundle.id)}
+                                disabled={isUpdating}
+                                className="rounded-lg bg-red-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-700 disabled:opacity-50"
+                              >
+                                {isUpdating ? "Removing..." : "Confirm remove"}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setConfirmRemoveId(null)}
+                                className="rounded-lg border border-gray-200 px-2.5 py-1.5 text-xs font-semibold text-gray-600 hover:bg-gray-50"
+                              >
+                                Keep
+                              </button>
+                            </div>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => setConfirmRemoveId(bundle.id)}
+                              disabled={loadingItemId !== null}
+                              className="inline-flex items-center gap-1 text-xs font-semibold text-gray-500 transition hover:text-red-600 disabled:opacity-40"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                              Remove
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+
               {/* INDIVIDUAL ITEMS */}
-              {cart.items.map((item) => {
+              {cartItems.map((item) => {
                 const isUnavailable =
                   item.listing.status !== "ACTIVE" ||
                   !item.listing.isAvailable ||
@@ -602,21 +944,21 @@ export default function CustomerCartPage() {
                 <div className="flex justify-between gap-3 text-gray-500">
                   <span>Total units in cart</span>
                   <span className="font-semibold text-gray-800">
-                    {cart.itemCount}
+                    {cart?.itemCount ?? 0}
                   </span>
                 </div>
 
                 <div className="flex justify-between gap-3 text-gray-500">
                   <span>Selected units</span>
                   <span className="font-semibold text-gray-800">
-                    {cart.selectedItemCount}
+                    {cart?.selectedItemCount ?? 0}
                   </span>
                 </div>
 
                 <div className="flex justify-between gap-3 text-gray-500">
                   <span>Selected subtotal</span>
                   <span className="font-semibold text-gray-800">
-                    {formatPrice(cart.selectedSubtotalKobo)}
+                    {formatPrice(cart?.selectedSubtotalKobo ?? 0)}
                   </span>
                 </div>
 
@@ -626,7 +968,7 @@ export default function CustomerCartPage() {
                       Total due at checkout
                     </span>
                     <span className="text-xl font-bold text-primary">
-                      {formatPrice(cart.selectedSubtotalKobo)}
+                      {formatPrice(cart?.selectedSubtotalKobo ?? 0)}
                     </span>
                   </div>
 
@@ -641,6 +983,7 @@ export default function CustomerCartPage() {
                 type="button"
                 onClick={handleStartCheckout}
                 disabled={
+                  !cart ||
                   cart.selectedItemCount === 0 ||
                   hasUnavailableSelectedItem ||
                   hasIncompleteSelectedItem ||
@@ -655,7 +998,7 @@ export default function CustomerCartPage() {
                     ? "Resolve unavailable items to continue"
                     : hasIncompleteSelectedItem
                       ? "Add booking dates to continue"
-                      : cart.selectedItemCount === 0
+                      : !cart || cart.selectedItemCount === 0
                         ? "Select items to continue"
                         : "Proceed to Checkout"}
               </button>
@@ -668,7 +1011,7 @@ export default function CustomerCartPage() {
         )}
       </div>
 
-      {/* EDIT BOOKING DETAILS MODAL */}
+      {/* EDIT ITEM BOOKING DETAILS MODAL */}
       {editingItem && (
         <BookingDetailsModal
           isOpen={Boolean(editingItem)}
@@ -685,6 +1028,35 @@ export default function CustomerCartPage() {
           onClose={() => setEditingItem(null)}
           onCompleted={(msg) => {
             setNotice(msg);
+            void loadCart();
+          }}
+        />
+      )}
+
+      {/* EDIT BUNDLE BOOKING DETAILS MODAL */}
+      {editingBundle && (
+        <BundleDetailsModal
+          isOpen={Boolean(editingBundle)}
+          mode="edit"
+          cartBundleId={editingBundle.id}
+          vendorBundleId={editingBundle.vendorBundleId ?? ""}
+          bundleTitle={editingBundle.title}
+          packagePriceKobo={editingBundle.packagePriceKobo}
+          regularPriceKobo={editingBundle.regularPriceKobo}
+          maxQuantity={editingBundle.maxQuantity}
+          includedItems={editingBundle.items.map((entry) => ({
+            id: entry.id,
+            listingId: entry.listingId,
+            title: entry.title,
+            quantity: entry.quantity,
+          }))}
+          initialStartDate={bundleDates[editingBundle.id]?.startDate ?? null}
+          initialEndDate={bundleDates[editingBundle.id]?.endDate ?? null}
+          initialQuantity={editingBundle.quantity}
+          onClose={() => setEditingBundle(null)}
+          onCompleted={(msg) => {
+            setNotice(msg);
+            setBundleDates(readStoredBundleDates());
             void loadCart();
           }}
         />
@@ -727,6 +1099,26 @@ export default function CustomerCartPage() {
             </div>
 
             <div className="mt-5 space-y-3 rounded-2xl border border-[#F0E3E9] bg-[#FFF9FB] p-4">
+              {(checkoutSession.bundles ?? []).map((bundle) => (
+                <div
+                  key={bundle.cartBundleId}
+                  className="flex items-start justify-between gap-3 text-sm"
+                >
+                  <div>
+                    <p className="font-semibold text-[#29232A]">
+                      {bundle.title} × {bundle.quantity} (Package)
+                    </p>
+                    <p className="text-xs text-[#737373]">
+                      {formatDate(bundle.startDate)} –{" "}
+                      {formatDate(bundle.endDate)}
+                    </p>
+                  </div>
+                  <p className="font-semibold text-[#29232A]">
+                    {formatPrice(bundle.lineTotalKobo)}
+                  </p>
+                </div>
+              ))}
+
               {checkoutSession.items.map((item) => (
                 <div
                   key={item.cartItemId}

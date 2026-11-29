@@ -1,7 +1,7 @@
 import { randomUUID } from "crypto";
 import { PrismaClient } from "../generated/prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
-import { SAMPLE_VENDORS } from "../data/seedVendors";
+import { SAMPLE_BUNDLES, SAMPLE_VENDORS } from "../data/seedVendors";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type AnyRecord = Record<string, any>;
@@ -71,6 +71,35 @@ function createSeededStore(): InMemoryStore {
     });
   });
 
+  const vendorBundles: AnyRecord[] = [];
+  const vendorBundleItems: AnyRecord[] = [];
+
+  SAMPLE_BUNDLES.forEach((bundle, bundleIndex) => {
+    const timestamp = new Date(baseTime - bundleIndex * 30_000);
+    vendorBundles.push({
+      id: bundle.id,
+      vendorProfileId: bundle.vendorProfileId,
+      title: bundle.title,
+      description: bundle.description,
+      priceKobo: bundle.priceKobo,
+      status: bundle.status,
+      createdAt: timestamp,
+      updatedAt: timestamp,
+    });
+
+    bundle.items.forEach((item, itemIndex) => {
+      const itemTime = new Date(timestamp.getTime() - itemIndex * 1000);
+      vendorBundleItems.push({
+        id: item.id,
+        bundleId: bundle.id,
+        listingId: item.listingId,
+        quantity: item.quantity,
+        createdAt: itemTime,
+        updatedAt: itemTime,
+      });
+    });
+  });
+
   return {
     users,
     vendorProfiles,
@@ -81,8 +110,8 @@ function createSeededStore(): InMemoryStore {
     carts: [],
     cartItems: [],
     bookings: [],
-    vendorBundles: [],
-    vendorBundleItems: [],
+    vendorBundles,
+    vendorBundleItems,
     cartBundles: [],
     cartBundleItems: [],
   };
@@ -137,6 +166,40 @@ function syncSeededStore(store: InMemoryStore) {
           isAvailable: true,
           createdAt: listingTime,
           updatedAt: listingTime,
+        });
+      }
+    });
+  });
+
+  const existingBundleIds = new Set(store.vendorBundles.map((b) => b.id));
+  const existingBundleItemIds = new Set(store.vendorBundleItems.map((i) => i.id));
+
+  SAMPLE_BUNDLES.forEach((bundle, bundleIndex) => {
+    const timestamp = new Date(baseTime - bundleIndex * 30_000);
+
+    if (!existingBundleIds.has(bundle.id)) {
+      store.vendorBundles.push({
+        id: bundle.id,
+        vendorProfileId: bundle.vendorProfileId,
+        title: bundle.title,
+        description: bundle.description,
+        priceKobo: bundle.priceKobo,
+        status: bundle.status,
+        createdAt: timestamp,
+        updatedAt: timestamp,
+      });
+    }
+
+    bundle.items.forEach((item, itemIndex) => {
+      if (!existingBundleItemIds.has(item.id)) {
+        const itemTime = new Date(timestamp.getTime() - itemIndex * 1000);
+        store.vendorBundleItems.push({
+          id: item.id,
+          bundleId: bundle.id,
+          listingId: item.listingId,
+          quantity: item.quantity,
+          createdAt: itemTime,
+          updatedAt: itemTime,
         });
       }
     });
@@ -244,6 +307,19 @@ function matchesWhere(
       continue;
     }
 
+    if (
+      (key === "vendorProfileId_slug" ||
+        key === "bundleId_listingId" ||
+        key === "cartBundleId_listingId") &&
+      condition &&
+      typeof condition === "object"
+    ) {
+      if (!matchesWhere(store, model, row, condition as AnyRecord)) {
+        return false;
+      }
+      continue;
+    }
+
     if (!matchesScalarFilter(row[key], condition)) {
       return false;
     }
@@ -308,6 +384,14 @@ function hydrateRelation(
         hydrateRow(store, "listing", l, include, select)
       );
     }
+    if (relName === "vendorBundles") {
+      const rows = store.vendorBundles.filter(
+        (b) => b.vendorProfileId === row.id && matchesWhere(store, "vendorBundle", b, spec.where)
+      );
+      return sortRows(rows, spec.orderBy).map((b) =>
+        hydrateRow(store, "vendorBundle", b, include, select)
+      );
+    }
   }
 
   if (model === "user") {
@@ -331,6 +415,32 @@ function hydrateRelation(
     }
   }
 
+  if (model === "vendorBundle") {
+    if (relName === "vendorProfile") {
+      const vp = store.vendorProfiles.find((x) => x.id === row.vendorProfileId) ?? null;
+      return vp ? hydrateRow(store, "vendorProfile", vp, include, select) : null;
+    }
+    if (relName === "items") {
+      const rows = store.vendorBundleItems.filter(
+        (i) => i.bundleId === row.id && matchesWhere(store, "vendorBundleItem", i, spec.where)
+      );
+      return sortRows(rows, spec.orderBy).map((i) =>
+        hydrateRow(store, "vendorBundleItem", i, include, select)
+      );
+    }
+  }
+
+  if (model === "vendorBundleItem") {
+    if (relName === "listing") {
+      const l = store.listings.find((x) => x.id === row.listingId) ?? null;
+      return l ? hydrateRow(store, "listing", l, include, select) : null;
+    }
+    if (relName === "bundle") {
+      const b = store.vendorBundles.find((x) => x.id === row.bundleId) ?? null;
+      return b ? hydrateRow(store, "vendorBundle", b, include, select) : null;
+    }
+  }
+
   if (model === "cart") {
     if (relName === "items") {
       const rows = store.cartItems.filter(
@@ -340,12 +450,48 @@ function hydrateRelation(
         hydrateRow(store, "cartItem", ci, include, select)
       );
     }
+    if (relName === "bundles") {
+      const rows = store.cartBundles.filter(
+        (cb) => cb.cartId === row.id && matchesWhere(store, "cartBundle", cb, spec.where)
+      );
+      return sortRows(rows, spec.orderBy).map((cb) =>
+        hydrateRow(store, "cartBundle", cb, include, select)
+      );
+    }
   }
 
   if (model === "cartItem") {
     if (relName === "listing") {
       const l = store.listings.find((x) => x.id === row.listingId) ?? null;
       return l ? hydrateRow(store, "listing", l, include, select) : null;
+    }
+  }
+
+  if (model === "cartBundle") {
+    if (relName === "vendorBundle") {
+      const vb = row.vendorBundleId
+        ? store.vendorBundles.find((x) => x.id === row.vendorBundleId) ?? null
+        : null;
+      return vb ? hydrateRow(store, "vendorBundle", vb, include, select) : null;
+    }
+    if (relName === "items") {
+      const rows = store.cartBundleItems.filter(
+        (i) => i.cartBundleId === row.id && matchesWhere(store, "cartBundleItem", i, spec.where)
+      );
+      return sortRows(rows, spec.orderBy).map((i) =>
+        hydrateRow(store, "cartBundleItem", i, include, select)
+      );
+    }
+  }
+
+  if (model === "cartBundleItem") {
+    if (relName === "listing") {
+      const l = store.listings.find((x) => x.id === row.listingId) ?? null;
+      return l ? hydrateRow(store, "listing", l, include, select) : null;
+    }
+    if (relName === "cartBundle") {
+      const cb = store.cartBundles.find((x) => x.id === row.cartBundleId) ?? null;
+      return cb ? hydrateRow(store, "cartBundle", cb, include, select) : null;
     }
   }
 
@@ -458,6 +604,21 @@ function applyDefaults(model: string, data: AnyRecord): AnyRecord {
     base.payoutStatus = base.payoutStatus ?? "NOT_STARTED";
   }
 
+  if (model === "vendorBundle") {
+    base.status = base.status ?? "DRAFT";
+  }
+  if (model === "vendorBundleItem") {
+    base.quantity = base.quantity ?? 1;
+  }
+  if (model === "cartBundle") {
+    base.quantity = base.quantity ?? 1;
+    base.isSelected = base.isSelected ?? true;
+    base.vendorBundleId = base.vendorBundleId ?? null;
+  }
+  if (model === "cartBundleItem") {
+    base.quantity = base.quantity ?? 1;
+  }
+
   return base;
 }
 
@@ -516,6 +677,15 @@ function createModelDelegate(store: InMemoryStore, model: string) {
         nestedVendorProfile = data.vendorProfile.create;
         delete data.vendorProfile;
       }
+      let nestedBundleItems: AnyRecord[] | null = null;
+      if (
+        (model === "vendorBundle" || model === "cartBundle") &&
+        Array.isArray(data.items?.create)
+      ) {
+        nestedBundleItems = data.items.create;
+        delete data.items;
+      }
+
       const created = applyDefaults(model, data);
       col.push(created);
 
@@ -526,6 +696,29 @@ function createModelDelegate(store: InMemoryStore, model: string) {
         });
         store.vendorProfiles.push(vp);
       }
+
+      if (nestedBundleItems && model === "vendorBundle") {
+        for (const itemData of nestedBundleItems) {
+          store.vendorBundleItems.push(
+            applyDefaults("vendorBundleItem", {
+              ...itemData,
+              bundleId: created.id,
+            })
+          );
+        }
+      }
+
+      if (nestedBundleItems && model === "cartBundle") {
+        for (const itemData of nestedBundleItems) {
+          store.cartBundleItems.push(
+            applyDefaults("cartBundleItem", {
+              ...itemData,
+              cartBundleId: created.id,
+            })
+          );
+        }
+      }
+
       return hydrateRow(store, model, created, args.include, args.select);
     },
     upsert: async (args: AnyRecord) => {
@@ -568,15 +761,47 @@ function createModelDelegate(store: InMemoryStore, model: string) {
       const [removed] = col.splice(idx, 1);
       if (model === "cart") {
         store.cartItems = store.cartItems.filter((ci) => ci.cartId !== removed.id);
+        const removedBundleIds = new Set(
+          store.cartBundles
+            .filter((cb) => cb.cartId === removed.id)
+            .map((cb) => cb.id)
+        );
+        store.cartBundles = store.cartBundles.filter(
+          (cb) => cb.cartId !== removed.id
+        );
+        store.cartBundleItems = store.cartBundleItems.filter(
+          (cbi) => !removedBundleIds.has(cbi.cartBundleId)
+        );
+      }
+      if (model === "cartBundle") {
+        store.cartBundleItems = store.cartBundleItems.filter(
+          (cbi) => cbi.cartBundleId !== removed.id
+        );
+      }
+      if (model === "vendorBundle") {
+        store.vendorBundleItems = store.vendorBundleItems.filter(
+          (vbi) => vbi.bundleId !== removed.id
+        );
       }
       return hydrateRow(store, model, removed, args.include, args.select);
     },
     deleteMany: async (args: AnyRecord = {}) => {
       const col = getCollection(store, model);
       const before = col.length;
-      const kept = col.filter((r) => !matchesWhere(store, model, r, args.where));
+      const removedRows: AnyRecord[] = [];
+      const kept = col.filter((r) => {
+        const match = matchesWhere(store, model, r, args.where);
+        if (match) removedRows.push(r);
+        return !match;
+      });
       col.length = 0;
       col.push(...kept);
+      if (model === "cartBundle" && removedRows.length > 0) {
+        const removedIds = new Set(removedRows.map((r) => r.id));
+        store.cartBundleItems = store.cartBundleItems.filter(
+          (cbi) => !removedIds.has(cbi.cartBundleId)
+        );
+      }
       return { count: before - kept.length };
     },
   };
@@ -646,8 +871,8 @@ if (process.env.NODE_ENV !== "production") {
 }
 
 /**
- * Ensures sample vendors and listings exist in whichever backing store is
- * active (in-memory or PostgreSQL), running at most once per process and
+ * Ensures sample vendors, listings, and bundles exist in whichever backing store
+ * is active (in-memory or PostgreSQL), running at most once per process and
  * without modifying wallet or statement records.
  */
 export async function ensureSampleVendors(): Promise<void> {
@@ -659,18 +884,31 @@ export async function ensureSampleVendors(): Promise<void> {
   if (!globalForPrisma.flamingoSeedPromise) {
     globalForPrisma.flamingoSeedPromise = (async () => {
       try {
-        const existingProfiles = await db.vendorProfile.findMany({
-          where: {
-            id: { in: SAMPLE_VENDORS.map((v) => v.profile.id) },
-          },
-          select: { id: true },
-        });
+        const [existingProfiles, existingBundles] = await Promise.all([
+          db.vendorProfile.findMany({
+            where: {
+              id: { in: SAMPLE_VENDORS.map((v) => v.profile.id) },
+            },
+            select: { id: true },
+          }),
+          db.vendorBundle.findMany({
+            where: {
+              id: { in: SAMPLE_BUNDLES.map((b) => b.id) },
+            },
+            select: { id: true },
+          }),
+        ]);
 
-        if (existingProfiles.length >= SAMPLE_VENDORS.length) {
+        if (
+          existingProfiles.length >= SAMPLE_VENDORS.length &&
+          existingBundles.length >= SAMPLE_BUNDLES.length
+        ) {
           return;
         }
 
         const now = new Date();
+        const profileIdMap = new Map<string, string>();
+        const listingIdMap = new Map<string, string>();
 
         for (const entry of SAMPLE_VENDORS) {
           const user = await db.user.upsert({
@@ -718,15 +956,21 @@ export async function ensureSampleVendors(): Promise<void> {
             },
           });
 
+          profileIdMap.set(entry.profile.id, profile.id);
+
           for (const listing of entry.listings) {
-            await db.listing.upsert({
+            const upsertedListing = await db.listing.upsert({
               where: {
                 vendorProfileId_slug: {
                   vendorProfileId: profile.id,
                   slug: listing.slug,
                 },
               },
-              update: {},
+              update: {
+                totalQuantity: listing.totalQuantity,
+                status: "ACTIVE",
+                isAvailable: true,
+              },
               create: {
                 id: listing.id,
                 vendorProfileId: profile.id,
@@ -741,10 +985,50 @@ export async function ensureSampleVendors(): Promise<void> {
                 isAvailable: true,
               },
             });
+
+            listingIdMap.set(listing.id, upsertedListing.id);
+          }
+        }
+
+        for (const bundle of SAMPLE_BUNDLES) {
+          const targetVendorProfileId =
+            profileIdMap.get(bundle.vendorProfileId) ?? bundle.vendorProfileId;
+
+          const existingBundle = await db.vendorBundle.findFirst({
+            where: {
+              OR: [
+                { id: bundle.id },
+                {
+                  vendorProfileId: targetVendorProfileId,
+                  title: bundle.title,
+                },
+              ],
+            },
+            select: { id: true },
+          });
+
+          if (!existingBundle) {
+            await db.vendorBundle.create({
+              data: {
+                id: bundle.id,
+                vendorProfileId: targetVendorProfileId,
+                title: bundle.title,
+                description: bundle.description,
+                priceKobo: bundle.priceKobo,
+                status: bundle.status,
+                items: {
+                  create: bundle.items.map((item) => ({
+                    id: item.id,
+                    listingId: listingIdMap.get(item.listingId) ?? item.listingId,
+                    quantity: item.quantity,
+                  })),
+                },
+              },
+            });
           }
         }
       } catch (error) {
-        console.warn("Could not auto-seed sample vendors:", error);
+        console.warn("Could not auto-seed sample vendors and bundles:", error);
       }
     })();
   }
