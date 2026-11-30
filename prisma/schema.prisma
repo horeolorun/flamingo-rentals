@@ -57,6 +57,21 @@ enum BookingStatus {
   COMPLETED
 }
 
+enum BookingCancellationActor {
+  CUSTOMER
+  VENDOR
+  ADMIN
+  SYSTEM
+}
+
+enum RefundStatus {
+  NOT_REQUIRED
+  PENDING
+  PROCESSING
+  REFUNDED
+  FAILED
+}
+
 enum BundleStatus {
   DRAFT
   ACTIVE
@@ -229,7 +244,8 @@ model Listing {
 
   // Money is stored in kobo
   priceKobo Int
-
+  // Total physical units available for this listing
+  totalQuantity Int @default(1)
   pricingUnit String?
 
   status      ListingStatus @default(DRAFT)
@@ -327,10 +343,25 @@ model Booking {
   startDate DateTime
   endDate   DateTime
 
+  // Number of units requested
+  quantity Int @default(1)
+
   // Snapshot of price at booking time
   totalPriceKobo Int
 
   status BookingStatus @default(PENDING_VENDOR_APPROVAL)
+
+  // Cancellation information
+  cancellationReason String?
+  cancelledBy        BookingCancellationActor?
+  cancelledAt        DateTime?
+
+  // Refund tracking - independent of payment provider
+  refundStatus       RefundStatus @default(NOT_REQUIRED)
+  refundAmountKobo  Int?
+  refundReference   String?
+  refundRequestedAt DateTime?
+  refundedAt        DateTime?
 
   customer User          @relation("CustomerBookings", fields: [customerId], references: [id])
   vendor   VendorProfile @relation(fields: [vendorProfileId], references: [id])
@@ -343,6 +374,7 @@ model Booking {
   @@index([vendorProfileId])
   @@index([listingId])
   @@index([status])
+  @@index([listingId, status, startDate, endDate])
 }
 
 model VendorBundle {

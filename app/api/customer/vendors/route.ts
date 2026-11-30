@@ -1,11 +1,13 @@
 import { NextResponse } from "next/server";
 
-import { db } from "@/app/lib/db";
+import { db, ensureSampleVendors } from "@/app/lib/db";
 
 export const runtime = "nodejs";
 
 export async function GET() {
   try {
+    await ensureSampleVendors();
+
     const vendorProfiles =
       await db.vendorProfile.findMany({
         include: {
@@ -53,7 +55,7 @@ export async function GET() {
           profile.listings.length,
 
         imageUrl:
-          "/home/hero-venue.jpg",
+          profile.logoUrl || "/home/hero-venue.jpg",
       }));
 
     return NextResponse.json({
