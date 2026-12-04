@@ -56,8 +56,15 @@ export async function GET() {
   try {
     const { error, vendorProfileId } = await getVendor();
 
-    if (error || !vendorProfileId) {
+    if (error) {
       return error;
+    }
+
+    if (!vendorProfileId) {
+      return NextResponse.json(
+        { success: false, message: "Vendor profile not found." },
+        { status: 403 }
+      );
     }
 
     const blocks = await db.vendorAvailabilityBlock.findMany({
@@ -91,8 +98,15 @@ export async function POST(request: NextRequest) {
   try {
     const { error, vendorProfileId } = await getVendor();
 
-    if (error || !vendorProfileId) {
+    if (error) {
       return error;
+    }
+
+    if (!vendorProfileId) {
+      return NextResponse.json(
+        { success: false, message: "Vendor profile not found." },
+        { status: 403 }
+      );
     }
 
     const body = (await request.json().catch(() => null)) as {
@@ -230,8 +244,15 @@ export async function DELETE(request: NextRequest) {
   try {
     const { error, vendorProfileId } = await getVendor();
 
-    if (error || !vendorProfileId) {
+    if (error) {
       return error;
+    }
+
+    if (!vendorProfileId) {
+      return NextResponse.json(
+        { success: false, message: "Vendor profile not found." },
+        { status: 403 }
+      );
     }
 
     const body = (await request.json().catch(() => null)) as {
