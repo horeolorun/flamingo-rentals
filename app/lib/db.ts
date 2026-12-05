@@ -20,6 +20,7 @@ type InMemoryStore = {
   vendorBundleItems: AnyRecord[];
   cartBundles: AnyRecord[];
   cartBundleItems: AnyRecord[];
+  checkoutSessions: AnyRecord[];
 };
 
 function createSeededStore(): InMemoryStore {
@@ -114,6 +115,7 @@ function createSeededStore(): InMemoryStore {
     vendorBundleItems,
     cartBundles: [],
     cartBundleItems: [],
+    checkoutSessions: [],
   };
 }
 
@@ -508,6 +510,27 @@ function hydrateRelation(
       const u = store.users.find((x) => x.id === row.customerId) ?? null;
       return u ? hydrateRow(store, "user", u, include, select) : null;
     }
+    if (relName === "checkoutSession") {
+      const cs = row.checkoutSessionId
+        ? store.checkoutSessions.find((x) => x.id === row.checkoutSessionId) ?? null
+        : null;
+      return cs ? hydrateRow(store, "checkoutSession", cs, include, select) : null;
+    }
+  }
+
+  if (model === "checkoutSession") {
+    if (relName === "user") {
+      const u = store.users.find((x) => x.id === row.userId) ?? null;
+      return u ? hydrateRow(store, "user", u, include, select) : null;
+    }
+    if (relName === "bookings") {
+      const rows = store.bookings.filter(
+        (b) => b.checkoutSessionId === row.id && matchesWhere(store, "booking", b, spec.where)
+      );
+      return sortRows(rows, spec.orderBy).map((b) =>
+        hydrateRow(store, "booking", b, include, select)
+      );
+    }
   }
 
   return undefined;
@@ -561,6 +584,8 @@ function getCollection(store: InMemoryStore, model: string): AnyRecord[] {
       return store.cartBundles;
     case "cartBundleItem":
       return store.cartBundleItems;
+    case "checkoutSession":
+      return store.checkoutSessions;
     default:
       return [];
   }
@@ -617,6 +642,10 @@ function applyDefaults(model: string, data: AnyRecord): AnyRecord {
   }
   if (model === "cartBundleItem") {
     base.quantity = base.quantity ?? 1;
+  }
+  if (model === "checkoutSession") {
+    base.currency = base.currency ?? "NGN";
+    base.status = base.status ?? "PENDING_PAYMENT";
   }
 
   return base;
