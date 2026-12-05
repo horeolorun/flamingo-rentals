@@ -5,12 +5,15 @@ import { getCurrentUser } from "@/app/lib/session";
 import {
   allocateBundleItemTotals,
   checkListingAvailability,
-  createPendingCheckoutSession,
   formatBookingDate,
   parseBookingDate,
   type CheckoutBundleSnapshot,
   type CheckoutItemSnapshot,
 } from "@/app/lib/booking";
+import {
+  initiateFlutterwavePayment,
+  newCheckoutReference,
+} from "@/app/lib/payment";
 
 export const runtime = "nodejs";
 
@@ -308,24 +311,71 @@ export async function POST(request: Request) {
       itemSnapshots.reduce((sum, item) => sum + item.lineTotalKobo, 0) +
       bundleSnapshots.reduce((sum, bundle) => sum + bundle.lineTotalKobo, 0);
 
-    const session = createPendingCheckoutSession({
-      userId: currentUser.id,
-      cartId: cart.id,
-      items: itemSnapshots,
-      bundles: bundleSnapshots,
-      totalKobo,
-    });
+    if (!Number.isSafeInteger(totalKobo) || totalKobo <= 0) {
+      return NextResponse.json(
+        { message: "Checkout total is invalid." },
+        { status: 400 }
+      );
+    }
 
-    return NextResponse.json({
+    if (!currentUser.email) {
+      return NextResponse.json(
+        { message: "A verified email address is required for payment." },
+        { status: 400 }
+      );
+    }
+
+    const checkoutReference = newCheckoutReference();
+    const expiresAt = new Date(Date.now() + 15 * 60 * 1000);
+
+    const checkout = await db.checkoutSession.create({
       data: {
-        checkoutReference: session.checkoutReference,
-        expiresAt: session.expiresAt,
-        amountKobo: totalKobo,
+        checkoutReference,
+        userId: currentUser.id,
+        cartId: cart.id,
+        totalKobo,
         currency: "NGN",
-        items: itemSnapshots,
-        bundles: bundleSnapshots,
+        items: itemSnapshots as never,
+        bundles: bundleSnapshots as never,
+        status: "PENDING_PAYMENT",
+        expiresAt,
       },
     });
+
+    try {
+      const paymentUrl = await initiateFlutterwavePayment({
+        reference: checkoutReference,
+        amountKobo: totalKobo,
+        email: currentUser.email,
+        name: currentUser.fullName,
+        phone: currentUser.phone,
+      });
+
+      await db.checkoutSession.update({
+        where: { id: checkout.id },
+        data: { paymentUrl },
+      });
+
+      return NextResponse.json({
+        data: {
+          checkoutReference,
+          expiresAt: expiresAt.toISOString(),
+          amountKobo: totalKobo,
+          currency: "NGN",
+          paymentUrl,
+          items: itemSnapshots,
+          bundles: bundleSnapshots,
+        },
+      });
+    } catch (initError) {
+      await db.checkoutSession
+        .update({
+          where: { id: checkout.id },
+          data: { status: "PAYMENT_FAILED" },
+        })
+        .catch(() => {});
+      throw initError;
+    }
   } catch (error) {
     console.error("Booking checkout initiation error:", error);
 

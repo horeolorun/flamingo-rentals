@@ -6,13 +6,10 @@ import { useRouter } from "next/navigation";
 import {
   AlertCircle,
   Calendar,
-  CreditCard,
   Edit3,
   Package,
-  ShieldCheck,
   Tag,
   Trash2,
-  X,
 } from "lucide-react";
 import BookingDetailsModal from "@/components/customer/BookingDetailsModal";
 import BundleDetailsModal from "@/components/customer/BundleDetailsModal";
@@ -101,6 +98,7 @@ type CheckoutSessionData = {
   expiresAt: string;
   amountKobo: number;
   currency: string;
+  paymentUrl?: string;
   items: {
     cartItemId: string;
     listingId: string;
@@ -151,10 +149,7 @@ export default function CustomerCartPage() {
   const [confirmRemoveId, setConfirmRemoveId] = useState<string | null>(null);
   const [editingItem, setEditingItem] = useState<CartItem | null>(null);
   const [editingBundle, setEditingBundle] = useState<CartBundle | null>(null);
-  const [checkoutSession, setCheckoutSession] =
-    useState<CheckoutSessionData | null>(null);
   const [isStartingCheckout, setIsStartingCheckout] = useState(false);
-  const [isVerifyingPayment, setIsVerifyingPayment] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
@@ -370,55 +365,32 @@ export default function CustomerCartPage() {
         return;
       }
 
-      setCheckoutSession(result.data);
+      const data = result.data as CheckoutSessionData | undefined;
+      if (!data?.paymentUrl) {
+        setError("Payment link was not returned. Please try again.");
+        return;
+      }
+
+      const pendingBundleIds = (data.bundles ?? []).map((b) => b.cartBundleId);
+      try {
+        if (pendingBundleIds.length > 0) {
+          window.sessionStorage.setItem(
+            "flamingo_pending_bundle_ids",
+            JSON.stringify(pendingBundleIds)
+          );
+        } else {
+          window.sessionStorage.removeItem("flamingo_pending_bundle_ids");
+        }
+      } catch {
+        // Ignore storage errors
+      }
+
+      window.location.assign(data.paymentUrl);
     } catch (err) {
       console.error("Start checkout error:", err);
       setError("Something went wrong while starting checkout.");
     } finally {
       setIsStartingCheckout(false);
-    }
-  }
-
-  async function handleVerifyPayment() {
-    if (!checkoutSession) return;
-
-    setError("");
-    setIsVerifyingPayment(true);
-
-    try {
-      const verifiedBundleIds = (checkoutSession.bundles ?? []).map(
-        (b) => b.cartBundleId
-      );
-
-      const response = await fetch("/api/bookings/verify", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          checkoutReference: checkoutSession.checkoutReference,
-        }),
-      });
-
-      const result = await response.json();
-
-      if (!response.ok) {
-        setError(result.message || "Payment verification failed.");
-        setCheckoutSession(null);
-        await loadCart();
-        return;
-      }
-
-      for (const id of verifiedBundleIds) {
-        removeStoredBundleDates(id);
-      }
-
-      setCheckoutSession(null);
-      window.dispatchEvent(new Event("flamingo:cart-updated"));
-      router.push("/customer/bookings?confirmed=1");
-    } catch (err) {
-      console.error("Verify payment error:", err);
-      setError("Could not complete server payment verification.");
-    } finally {
-      setIsVerifyingPayment(false);
     }
   }
 
@@ -1060,126 +1032,6 @@ export default function CustomerCartPage() {
             void loadCart();
           }}
         />
-      )}
-
-      {/* CHECKOUT & SERVER PAYMENT VERIFICATION MODAL */}
-      {checkoutSession && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#29232A]/50 px-4 py-6 backdrop-blur-xs"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="checkout-verify-title"
-        >
-          <div className="w-full max-w-lg rounded-3xl border border-[#F0E3E9] bg-white p-6 shadow-2xl sm:p-7">
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-[#B60152]">
-                  Checkout Confirmation
-                </p>
-                <h2
-                  id="checkout-verify-title"
-                  className="mt-1 text-xl font-bold text-[#29232A]"
-                >
-                  Complete & verify payment
-                </h2>
-                <p className="mt-1 text-xs text-[#737373]">
-                  Reference: {checkoutSession.checkoutReference}
-                </p>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setCheckoutSession(null)}
-                disabled={isVerifyingPayment}
-                aria-label="Close checkout"
-                className="rounded-xl p-2 text-gray-400 transition hover:bg-[#FFF6F9] hover:text-[#29232A]"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-
-            <div className="mt-5 space-y-3 rounded-2xl border border-[#F0E3E9] bg-[#FFF9FB] p-4">
-              {(checkoutSession.bundles ?? []).map((bundle) => (
-                <div
-                  key={bundle.cartBundleId}
-                  className="flex items-start justify-between gap-3 text-sm"
-                >
-                  <div>
-                    <p className="font-semibold text-[#29232A]">
-                      {bundle.title} × {bundle.quantity} (Package)
-                    </p>
-                    <p className="text-xs text-[#737373]">
-                      {formatDate(bundle.startDate)} –{" "}
-                      {formatDate(bundle.endDate)}
-                    </p>
-                  </div>
-                  <p className="font-semibold text-[#29232A]">
-                    {formatPrice(bundle.lineTotalKobo)}
-                  </p>
-                </div>
-              ))}
-
-              {checkoutSession.items.map((item) => (
-                <div
-                  key={item.cartItemId}
-                  className="flex items-start justify-between gap-3 text-sm"
-                >
-                  <div>
-                    <p className="font-semibold text-[#29232A]">
-                      {item.title} × {item.quantity}
-                    </p>
-                    <p className="text-xs text-[#737373]">
-                      {formatDate(item.startDate)} – {formatDate(item.endDate)}
-                    </p>
-                  </div>
-                  <p className="font-semibold text-[#29232A]">
-                    {formatPrice(item.lineTotalKobo)}
-                  </p>
-                </div>
-              ))}
-
-              <div className="flex items-center justify-between border-t border-dashed border-[#EAC6D5] pt-3">
-                <span className="text-sm font-bold text-[#29232A]">
-                  Total to pay
-                </span>
-                <span className="text-xl font-bold text-[#B60152]">
-                  {formatPrice(checkoutSession.amountKobo)}
-                </span>
-              </div>
-            </div>
-
-            <div className="mt-4 flex items-start gap-2.5 rounded-xl bg-green-50 px-4 py-3 text-xs leading-5 text-green-800">
-              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-green-700" />
-              <span>
-                No external payment gateway is connected yet. Confirming will
-                run server-side payment verification, recheck live inventory,
-                and confirm your bookings as paid.
-              </span>
-            </div>
-
-            <div className="mt-6 flex flex-col gap-2.5 sm:flex-row sm:justify-end">
-              <button
-                type="button"
-                onClick={() => setCheckoutSession(null)}
-                disabled={isVerifyingPayment}
-                className="rounded-xl border border-[#F0E3E9] px-5 py-2.5 text-sm font-semibold text-[#737373] transition hover:bg-[#FFF9FB]"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={handleVerifyPayment}
-                disabled={isVerifyingPayment}
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#B60152] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#C40032] disabled:opacity-50"
-              >
-                <CreditCard className="h-4 w-4" />
-                {isVerifyingPayment
-                  ? "Verifying payment..."
-                  : "Pay & Confirm Booking"}
-              </button>
-            </div>
-          </div>
-        </div>
       )}
     </main>
   );

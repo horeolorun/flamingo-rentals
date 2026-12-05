@@ -99,6 +99,14 @@ enum WalletStatus {
   CLOSED
 }
 
+enum CheckoutPaymentStatus {
+  PENDING_PAYMENT
+  PAID
+  PAYMENT_FAILED
+  EXPIRED
+  PAID_BOOKING_REVIEW
+}
+
 model User {
   id        String  @id @default(cuid())
   fullName  String
@@ -125,8 +133,9 @@ model User {
   verificationCodes VerificationCode[]
   sessions          Session[]
 
-  cart     Cart?
-  bookings Booking[] @relation("CustomerBookings")
+  cart             Cart?
+  bookings         Booking[]         @relation("CustomerBookings")
+  checkoutSessions CheckoutSession[]
 
   // Customer wallets (null for non-customers). The user holds the reference.
   availableWalletId String? @unique
@@ -363,9 +372,12 @@ model Booking {
   refundRequestedAt DateTime?
   refundedAt        DateTime?
 
-  customer User          @relation("CustomerBookings", fields: [customerId], references: [id])
-  vendor   VendorProfile @relation(fields: [vendorProfileId], references: [id])
-  listing  Listing       @relation(fields: [listingId], references: [id])
+  checkoutSessionId String?
+
+  customer        User             @relation("CustomerBookings", fields: [customerId], references: [id])
+  vendor          VendorProfile    @relation(fields: [vendorProfileId], references: [id])
+  listing         Listing          @relation(fields: [listingId], references: [id])
+  checkoutSession CheckoutSession? @relation(fields: [checkoutSessionId], references: [id], onDelete: Restrict)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -375,6 +387,7 @@ model Booking {
   @@index([listingId])
   @@index([status])
   @@index([listingId, status, startDate, endDate])
+  @@index([checkoutSessionId])
 }
 
 model VendorBundle {
@@ -539,4 +552,37 @@ model Statement {
 
   @@index([walletId, postedAt])
   @@index([transactionId])
+}
+
+model CheckoutSession {
+  id String @id @default(cuid())
+
+  checkoutReference String @unique
+  userId            String
+  cartId            String
+
+  totalKobo Int
+  currency  String @default("NGN")
+
+  items   Json
+  bundles Json
+
+  status                CheckoutPaymentStatus @default(PENDING_PAYMENT)
+  paymentUrl            String?
+  providerTransactionId String?               @unique
+  providerReference     String?
+  paymentType           String?
+
+  expiresAt  DateTime
+  paidAt     DateTime?
+  verifiedAt DateTime?
+
+  user     User      @relation(fields: [userId], references: [id], onDelete: Restrict)
+  bookings Booking[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId, createdAt])
+  @@index([status, expiresAt])
 }
