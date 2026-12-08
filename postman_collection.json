@@ -1,0 +1,1088 @@
+{
+  "info": {
+    "_postman_id": "7f3c9c8e-9b2f-4e6b-a4a4-1b2c3d4e5f60",
+    "name": "Flamingo Rentals API",
+    "description": "Complete Postman Collection v2.1 generated from all route handlers under app/api/. Uses cookie-based session auth (flamingo_session) and guest cart cookies (flamingo_guest_cart), which Postman manages automatically via its cookie jar.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "flutterwave_secret_hash",
+      "value": "replace_with_flutterwave_secret_hash",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "description": "Authentication, registration, OTP verification, session lookup, and password reset endpoints (/api/auth/*).",
+      "item": [
+        {
+          "name": "Register Account",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Adaeze Nwosu\",\n  \"email\": \"adaeze@example.com\",\n  \"password\": \"Password123!\",\n  \"role\": \"CUSTOMER\",\n  \"state\": \"Lagos\",\n  \"city\": \"Ikeja\",\n  \"marketingEmailsOptIn\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/register",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "register"]
+            },
+            "description": "Public (no authentication required). Creates a new account in PENDING_VERIFICATION status. For CUSTOMER accounts, `state` (full Nigerian state name, e.g. \"Lagos\" or \"Federal Capital Territory\") is required and `city` is optional. For VENDOR accounts (`role: \"VENDOR\"`), `phone` and a non-empty `segments` array (from Rentals, Catering, Decor, Sound & DJ, Photography & Video, Venues, Event Planning, Entertainment, Other) are required instead of `state`."
+          },
+          "response": []
+        },
+        {
+          "name": "Send Signup OTP",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"adaeze@example.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/send-otp",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "send-otp"]
+            },
+            "description": "Public (no authentication required). Generates a 6-digit email verification OTP for an unverified account."
+          },
+          "response": []
+        },
+        {
+          "name": "Verify Signup OTP",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"adaeze@example.com\",\n  \"code\": \"123456\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/verify-otp",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "verify-otp"]
+            },
+            "description": "Public (no authentication required). Verifies the 6-digit signup email OTP and activates the user account (status -> ACTIVE)."
+          },
+          "response": []
+        },
+        {
+          "name": "Login (Email & Password)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"adaeze@example.com\",\n  \"password\": \"Password123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "login"]
+            },
+            "description": "Public (no authentication required). Authenticates an ACTIVE CUSTOMER, VENDOR, or ADMIN account, sets the `flamingo_session` HTTP-only cookie, and merges any guest cart into the customer's cart."
+          },
+          "response": []
+        },
+        {
+          "name": "Request Login OTP",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"adaeze@example.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/login/request-otp",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "login", "request-otp"]
+            },
+            "description": "Public (no authentication required). Generates a 6-digit login OTP for an ACTIVE user identified by email address or phone number."
+          },
+          "response": []
+        },
+        {
+          "name": "Verify Login OTP",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"adaeze@example.com\",\n  \"code\": \"123456\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/login/verify-otp",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "login", "verify-otp"]
+            },
+            "description": "Public (no authentication required). Verifies the 6-digit login OTP (`code` must match `^\\d{6}$`), sets the `flamingo_session` cookie, and merges any guest cart for CUSTOMER accounts."
+          },
+          "response": []
+        },
+        {
+          "name": "Request Password Reset OTP",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"adaeze@example.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/password/request-reset",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "password", "request-reset"]
+            },
+            "description": "Public (no authentication required). Generates a 6-digit password reset OTP for an active/non-suspended email account."
+          },
+          "response": []
+        },
+        {
+          "name": "Reset Password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"adaeze@example.com\",\n  \"code\": \"123456\",\n  \"password\": \"NewPassword123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/password/reset",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "password", "reset"]
+            },
+            "description": "Public (no authentication required). Validates the email password-reset OTP, updates the password (minimum 8 characters), and invalidates all active sessions."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Current User",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/auth/me",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "me"]
+            },
+            "description": "Authentication required (any signed-in role: CUSTOMER, VENDOR, or ADMIN via `flamingo_session` cookie). Returns 401 when unauthenticated."
+          },
+          "response": []
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/logout",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "logout"]
+            },
+            "description": "Authentication optional (intended for any signed-in role: CUSTOMER, VENDOR, or ADMIN). Deletes the active session from the database and expires the `flamingo_session` cookie."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Availability",
+      "description": "Real-time date and inventory availability checks (/api/availability/*).",
+      "item": [
+        {
+          "name": "Check Listing or Bundle Availability",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/availability/check?listingId=listing-chiavari-chairs&startDate=2026-12-20&endDate=2026-12-22&quantity=2",
+              "host": ["{{base_url}}"],
+              "path": ["api", "availability", "check"],
+              "query": [
+                {
+                  "key": "listingId",
+                  "value": "listing-chiavari-chairs",
+                  "description": "Listing ID to check (provide listingId or bundleId)"
+                },
+                {
+                  "key": "bundleId",
+                  "value": "bundle-royal-wedding-reception",
+                  "description": "VendorBundle ID to check instead of listingId",
+                  "disabled": true
+                },
+                {
+                  "key": "startDate",
+                  "value": "2026-12-20",
+                  "description": "Booking start date (YYYY-MM-DD)"
+                },
+                {
+                  "key": "endDate",
+                  "value": "2026-12-22",
+                  "description": "Booking end date (YYYY-MM-DD)"
+                },
+                {
+                  "key": "quantity",
+                  "value": "2",
+                  "description": "Requested quantity (integer between 1 and 99)"
+                }
+              ]
+            },
+            "description": "Public (no authentication required). Checks live inventory and vendor availability blocks for either `listingId` or `bundleId` over an inclusive `startDate` to `endDate` range."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Bookings",
+      "description": "Booking history, Flutterwave checkout initiation, checkout status, payment verification, and cancellations (/api/bookings/*).",
+      "item": [
+        {
+          "name": "List My Bookings",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/bookings",
+              "host": ["{{base_url}}"],
+              "path": ["api", "bookings"]
+            },
+            "description": "Authentication required (`CUSTOMER` or `VENDOR` role). Customers receive their own bookings with listing and vendor info; Vendors receive bookings for their vendor profile with customer contact details."
+          },
+          "response": []
+        },
+        {
+          "name": "Start Booking Checkout",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bundleDates\": {\n    \"cart_bundle_id_here\": {\n      \"startDate\": \"2026-12-20\",\n      \"endDate\": \"2026-12-21\"\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/bookings/checkout",
+              "host": ["{{base_url}}"],
+              "path": ["api", "bookings", "checkout"]
+            },
+            "description": "Authentication required (`CUSTOMER` role only). Validates all selected cart items (using saved item dates) and selected cart bundles (using `bundleDates` keyed by `cartBundleId`), rechecks live inventory, creates a CheckoutSession, and returns a Flutterwave `paymentUrl` and `checkoutReference`. Omit `bundleDates` entries if no bundles are selected."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Checkout Session Status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/bookings/checkout/:checkoutReference",
+              "host": ["{{base_url}}"],
+              "path": ["api", "bookings", "checkout", ":checkoutReference"],
+              "variable": [
+                {
+                  "key": "checkoutReference",
+                  "value": "FLM-1234567890ABCDEF",
+                  "description": "Checkout reference returned by POST /api/bookings/checkout"
+                }
+              ]
+            },
+            "description": "Authentication required (`CUSTOMER` role — must be the user who created the checkout session). Returns current `CheckoutPaymentStatus`, `paymentUrl`, `expiresAt`, and `paidAt`."
+          },
+          "response": []
+        },
+        {
+          "name": "Verify Booking Payment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"checkoutReference\": \"FLM-1234567890ABCDEF\",\n  \"providerReference\": \"987654321\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/bookings/verify",
+              "host": ["{{base_url}}"],
+              "path": ["api", "bookings", "verify"]
+            },
+            "description": "Authentication required (`CUSTOMER` role only — must own the checkout session). Verifies the Flutterwave `transaction_id` (`providerReference`) server-side against `checkoutReference`, creates `PAID` bookings, and clears checked-out cart items."
+          },
+          "response": []
+        },
+        {
+          "name": "Cancel Booking",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Event date was postponed by the client.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/bookings/:bookingId/cancel",
+              "host": ["{{base_url}}"],
+              "path": ["api", "bookings", ":bookingId", "cancel"],
+              "variable": [
+                {
+                  "key": "bookingId",
+                  "value": "booking_id_here",
+                  "description": "ID of the PAID booking to cancel"
+                }
+              ]
+            },
+            "description": "Authentication required (`CUSTOMER` owner or `VENDOR` owner of the booking). Only `PAID` bookings can be cancelled. `reason` (max 500 chars) is required (>= 3 chars) when called by a `VENDOR`, and optional for a `CUSTOMER`."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Bundles",
+      "description": "Public customer package/bundle discovery (/api/bundles).",
+      "item": [
+        {
+          "name": "List Active Packages / Bundles",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/bundles",
+              "host": ["{{base_url}}"],
+              "path": ["api", "bundles"]
+            },
+            "description": "Public (no authentication required). Returns all ACTIVE vendor bundles whose vendor is VERIFIED/ACTIVE and whose listings are ACTIVE/available, along with `regularPriceKobo`, `savingsKobo`, and `maxQuantity`."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Cart",
+      "description": "Guest or customer booking cart management for listings and bundles (/api/cart/*).",
+      "item": [
+        {
+          "name": "Get Cart",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/cart",
+              "host": ["{{base_url}}"],
+              "path": ["api", "cart"]
+            },
+            "description": "Guest or `CUSTOMER` role (issues/reads `flamingo_guest_cart` cookie when unauthenticated; returns 403 for `VENDOR`/`ADMIN`). Returns cart items, cart bundles, selection state, and calculated totals in kobo."
+          },
+          "response": []
+        },
+        {
+          "name": "Add Listing Item to Cart",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"listingId\": \"listing-chiavari-chairs\",\n  \"quantity\": 2,\n  \"startDate\": \"2026-12-20\",\n  \"endDate\": \"2026-12-22\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/cart/items",
+              "host": ["{{base_url}}"],
+              "path": ["api", "cart", "items"]
+            },
+            "description": "Guest or `CUSTOMER` role (returns 403 for `VENDOR`/`ADMIN`). `listingId` is required; `quantity` defaults to 1 (integer 1–99); `startDate` and `endDate` (`YYYY-MM-DD`) are optional but must be provided together if specified."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Cart Item",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"quantity\": 3,\n  \"isSelected\": true,\n  \"startDate\": \"2026-12-20\",\n  \"endDate\": \"2026-12-22\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/cart/items/:itemId",
+              "host": ["{{base_url}}"],
+              "path": ["api", "cart", "items", ":itemId"],
+              "variable": [
+                {
+                  "key": "itemId",
+                  "value": "cart_item_id_here",
+                  "description": "CartItem ID returned by GET /api/cart or POST /api/cart/items"
+                }
+              ]
+            },
+            "description": "Guest or `CUSTOMER` role (returns 403 for `VENDOR`/`ADMIN`). At least one of `quantity` (integer 1–99), `isSelected` (boolean), or `startDate` + `endDate` (both `YYYY-MM-DD` strings or both `null`) must be provided."
+          },
+          "response": []
+        },
+        {
+          "name": "Remove Cart Item",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/cart/items/:itemId",
+              "host": ["{{base_url}}"],
+              "path": ["api", "cart", "items", ":itemId"],
+              "variable": [
+                {
+                  "key": "itemId",
+                  "value": "cart_item_id_here",
+                  "description": "CartItem ID to remove from the cart"
+                }
+              ]
+            },
+            "description": "Guest or `CUSTOMER` role (returns 403 for `VENDOR`/`ADMIN`). Deletes the specified item from the current cart and returns the updated cart summary."
+          },
+          "response": []
+        },
+        {
+          "name": "Add Bundle Package to Cart",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vendorBundleId\": \"bundle-royal-wedding-reception\",\n  \"quantity\": 1,\n  \"startDate\": \"2026-12-20\",\n  \"endDate\": \"2026-12-21\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/cart/bundles",
+              "host": ["{{base_url}}"],
+              "path": ["api", "cart", "bundles"]
+            },
+            "description": "Guest or `CUSTOMER` role (returns 403 for `VENDOR`/`ADMIN`). `vendorBundleId` is required; `quantity` defaults to 1 (integer 1–99); `startDate` and `endDate` (`YYYY-MM-DD`) are optional but must be provided together if specified."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Cart Bundle",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"quantity\": 1,\n  \"isSelected\": true,\n  \"startDate\": \"2026-12-20\",\n  \"endDate\": \"2026-12-21\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/cart/bundles/:cartBundleId",
+              "host": ["{{base_url}}"],
+              "path": ["api", "cart", "bundles", ":cartBundleId"],
+              "variable": [
+                {
+                  "key": "cartBundleId",
+                  "value": "cart_bundle_id_here",
+                  "description": "CartBundle ID returned by GET /api/cart or POST /api/cart/bundles"
+                }
+              ]
+            },
+            "description": "Guest or `CUSTOMER` role (returns 403 for `VENDOR`/`ADMIN`). At least one of `quantity` (integer 1–99), `isSelected` (boolean), or `startDate` + `endDate` (provided together to recheck availability) must be provided."
+          },
+          "response": []
+        },
+        {
+          "name": "Remove Cart Bundle",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/cart/bundles/:cartBundleId",
+              "host": ["{{base_url}}"],
+              "path": ["api", "cart", "bundles", ":cartBundleId"],
+              "variable": [
+                {
+                  "key": "cartBundleId",
+                  "value": "cart_bundle_id_here",
+                  "description": "CartBundle ID to remove from the cart"
+                }
+              ]
+            },
+            "description": "Guest or `CUSTOMER` role (returns 403 for `VENDOR`/`ADMIN`). Removes the specified package bundle from the current cart and returns the updated cart summary."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Customer",
+      "description": "Public customer vendor discovery and vendor storefront detail endpoints (/api/customer/*).",
+      "item": [
+        {
+          "name": "List Active Vendors",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/customer/vendors",
+              "host": ["{{base_url}}"],
+              "path": ["api", "customer", "vendors"]
+            },
+            "description": "Public (no authentication required). Returns active VENDOR profiles along with segments, KYC verification status, and available listing counts."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Vendor Details",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/customer/vendors/:slug",
+              "host": ["{{base_url}}"],
+              "path": ["api", "customer", "vendors", ":slug"],
+              "variable": [
+                {
+                  "key": "slug",
+                  "value": "vendor-royal-events",
+                  "description": "Vendor profile ID / slug (e.g. vendor-royal-events)"
+                }
+              ]
+            },
+            "description": "Public (no authentication required). Returns detailed information and active available listings for a single ACTIVE vendor."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Payments",
+      "description": "Payment provider webhooks (/api/payments/*).",
+      "item": [
+        {
+          "name": "Flutterwave Webhook",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "verif-hash",
+                "value": "{{flutterwave_secret_hash}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"event\": \"charge.completed\",\n  \"data\": {\n    \"id\": 987654321,\n    \"tx_ref\": \"FLM-1234567890ABCDEF\",\n    \"flw_ref\": \"FLW-MOCK-REF-001\",\n    \"amount\": 50000,\n    \"currency\": \"NGN\",\n    \"status\": \"successful\",\n    \"payment_type\": \"card\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/payments/flutterwave/webhook",
+              "host": ["{{base_url}}"],
+              "path": ["api", "payments", "flutterwave", "webhook"]
+            },
+            "description": "External webhook endpoint (no user session required). Authenticated via the `verif-hash` header matching `FLUTTERWAVE_SECRET_HASH`. Verifies the referenced transaction (`data.id` and `data.tx_ref`) with Flutterwave and finalizes bookings."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Vendor",
+      "description": "Vendor portal APIs for business profile, listings, bundles, and availability management (/api/vendor/*). All endpoints require VENDOR role.",
+      "item": [
+        {
+          "name": "Get Vendor Profile",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/vendor/profile",
+              "host": ["{{base_url}}"],
+              "path": ["api", "vendor", "profile"]
+            },
+            "description": "Authentication required (`VENDOR` role only). Returns the signed-in vendor's account and business profile details."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Vendor Profile",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"businessName\": \"Royal Events & Rentals\",\n  \"segments\": [\"Rentals\", \"Decor\"],\n  \"state\": \"Lagos\",\n  \"city\": \"Lekki\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/vendor/profile",
+              "host": ["{{base_url}}"],
+              "path": ["api", "vendor", "profile"]
+            },
+            "description": "Authentication required (`VENDOR` role only). Updates `businessName` (1–120 chars), `segments` (at least one valid segment), `state` (valid `nigerianStates` value such as \"Lagos\" or \"FCT\"), and `city` (1–80 chars)."
+          },
+          "response": []
+        },
+        {
+          "name": "List Vendor Listings",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/vendor/listings",
+              "host": ["{{base_url}}"],
+              "path": ["api", "vendor", "listings"]
+            },
+            "description": "Authentication required (`VENDOR` role only). Lists all rental/service listings belonging to the signed-in vendor."
+          },
+          "response": []
+        },
+        {
+          "name": "Create Vendor Listing",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Luxury Velvet Lounge Set\",\n  \"description\": \"6-seater white and gold lounge seating for VIP reception areas.\",\n  \"category\": \"Rentals\",\n  \"priceKobo\": 8500000,\n  \"totalQuantity\": 2,\n  \"pricingUnit\": \"event\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/vendor/listings",
+              "host": ["{{base_url}}"],
+              "path": ["api", "vendor", "listings"]
+            },
+            "description": "Authentication required (`VENDOR` role only). Creates a new listing in DRAFT status. Requires `title`, `category`, integer `priceKobo` (>= 0), and integer `totalQuantity` (1–9999; defaults to 1). `description` and `pricingUnit` are optional."
+          },
+          "response": []
+        },
+        {
+          "name": "List Vendor Bundles",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/vendor/bundles",
+              "host": ["{{base_url}}"],
+              "path": ["api", "vendor", "bundles"]
+            },
+            "description": "Authentication required (`VENDOR` role only). Lists all package bundles belonging to the signed-in vendor along with included listings."
+          },
+          "response": []
+        },
+        {
+          "name": "Create Vendor Bundle",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Cocktail & Seating Starter Bundle\",\n  \"description\": \"Combines gold Chiavari chairs and banquet tables at a discounted bundle rate.\",\n  \"priceKobo\": 5200000,\n  \"items\": [\n    {\n      \"listingId\": \"listing-chiavari-chairs\",\n      \"quantity\": 1\n    },\n    {\n      \"listingId\": \"listing-banquet-tables\",\n      \"quantity\": 1\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/vendor/bundles",
+              "host": ["{{base_url}}"],
+              "path": ["api", "vendor", "bundles"]
+            },
+            "description": "Authentication required (`VENDOR` role only). Creates a new bundle in DRAFT status. Requires `title`, positive safe integer `priceKobo`, and a non-empty `items` array of unique active/available listings owned by the vendor (`quantity` 1–100)."
+          },
+          "response": []
+        },
+        {
+          "name": "List Vendor Availability",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/vendor/availability",
+              "host": ["{{base_url}}"],
+              "path": ["api", "vendor", "availability"]
+            },
+            "description": "Authentication required (`VENDOR` role only). Returns all availability blocks (`MANUAL` and `BOOKING`) for the signed-in vendor formatted with `YYYY-MM-DD` dates."
+          },
+          "response": []
+        },
+        {
+          "name": "Create Availability Block (/availability)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"startDate\": \"2026-12-24\",\n  \"endDate\": \"2026-12-26\",\n  \"reason\": \"Holiday maintenance and inventory inspection\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/vendor/availability",
+              "host": ["{{base_url}}"],
+              "path": ["api", "vendor", "availability"]
+            },
+            "description": "Authentication required (`VENDOR` role only). Creates a `MANUAL` unavailable date range (`startDate` and `endDate` in `YYYY-MM-DD`, optional `reason` <= 150 chars). Rejects any overlap with existing blocks."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Availability Block (/availability)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"availability_block_id_here\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/vendor/availability",
+              "host": ["{{base_url}}"],
+              "path": ["api", "vendor", "availability"]
+            },
+            "description": "Authentication required (`VENDOR` role only). Removes a `MANUAL` availability block belonging to the vendor by `id` (`BOOKING`-sourced blocks cannot be removed here)."
+          },
+          "response": []
+        },
+        {
+          "name": "List Vendor Availability Blocks",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/vendor/availability-blocks",
+              "host": ["{{base_url}}"],
+              "path": ["api", "vendor", "availability-blocks"]
+            },
+            "description": "Authentication required (`VENDOR` role only). Returns all `VendorAvailabilityBlock` records belonging to the signed-in vendor ordered by `startDate`."
+          },
+          "response": []
+        },
+        {
+          "name": "Create Availability Block (/availability-blocks)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"startDate\": \"2026-12-28\",\n  \"endDate\": \"2026-12-30\",\n  \"reason\": \"Private corporate buyout\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/vendor/availability-blocks",
+              "host": ["{{base_url}}"],
+              "path": ["api", "vendor", "availability-blocks"]
+            },
+            "description": "Authentication required (`VENDOR` role only). Creates a `MANUAL` unavailable date range (`startDate` and `endDate` in `YYYY-MM-DD`, optional `reason` <= 500 chars). Prevents overlapping with existing `BOOKING` blocks."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Availability Block (/availability-blocks)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"blockId\": \"availability_block_id_here\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/vendor/availability-blocks",
+              "host": ["{{base_url}}"],
+              "path": ["api", "vendor", "availability-blocks"]
+            },
+            "description": "Authentication required (`VENDOR` role only). Removes a `MANUAL` availability block belonging to the vendor by `blockId`."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
