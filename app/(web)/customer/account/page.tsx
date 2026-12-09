@@ -1,8 +1,11 @@
-
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import { normalizeNigerianState } from "@/app/data/nigerianStates";
 import { getCurrentUser } from "@/app/lib/session";
+import CustomerLocationForm from "./CustomerLocationForm";
+
+export const dynamic = "force-dynamic";
 
 export default async function CustomerAccountPage() {
   const user = await getCurrentUser();
@@ -14,6 +17,8 @@ export default async function CustomerAccountPage() {
   if (user.role === "VENDOR") {
     redirect("/vendor/dashboard");
   }
+
+  const normalizedState = normalizeNigerianState(user.state);
 
   return (
     <main className="min-h-[calc(100vh-73px)] bg-[#FFF9FB] px-6 py-16">
@@ -27,7 +32,7 @@ export default async function CustomerAccountPage() {
         </h1>
 
         <p className="mt-3 text-[#737373]">
-          Manage your Flamingo customer account and bookings.
+          Manage your Flamingo customer account, location, and bookings.
         </p>
 
         <div className="mt-8 flex flex-wrap gap-3">
@@ -66,6 +71,11 @@ export default async function CustomerAccountPage() {
             </p>
           </div>
         </div>
+
+        <CustomerLocationForm
+          initialState={normalizedState}
+          initialCity={user.city ?? ""}
+        />
       </div>
     </main>
   );

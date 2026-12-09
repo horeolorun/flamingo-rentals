@@ -3,9 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "predev": "node -e \"const fs=require('fs'),{execSync}=require('child_process');if(!fs.existsSync('app/generated/prisma/client.ts'))execSync('prisma generate',{stdio:'inherit',env:{...process.env,CHECKPOINT_DISABLE:'1',PRISMA_HIDE_UPDATE_MESSAGE:'1'}})\"",
     "dev": "next dev -p 3000 -H 0.0.0.0",
     "build": "next build",
-    "postinstall": "prisma generate",
+    "postinstall": "node -e \"const{execSync}=require('child_process');execSync('prisma generate',{stdio:'inherit',env:{...process.env,CHECKPOINT_DISABLE:'1',PRISMA_HIDE_UPDATE_MESSAGE:'1'}})\"",
     "start": "next start",
     "lint": "eslint"
   },

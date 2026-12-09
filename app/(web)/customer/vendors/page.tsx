@@ -3,6 +3,11 @@ import Link from "next/link";
 
 import VendorCard from "@/components/VendorCard";
 import VendorDiscoveryFilters from "./VendorDiscoveryFilters";
+import {
+  getStateFilterVariants,
+  marketplaceNigerianStates,
+  normalizeNigerianState,
+} from "@/app/data/nigerianStates";
 import { vendorSegments } from "@/app/data/vendorSegments";
 import { db, ensureSampleVendors } from "@/app/lib/db";
 import { getCurrentUser } from "@/app/lib/session";
@@ -17,46 +22,6 @@ type VendorsPageProps = {
     city?: string;
   }>;
 };
-
-const nigerianStates = [
-  "Abia",
-  "Adamawa",
-  "Akwa Ibom",
-  "Anambra",
-  "Bauchi",
-  "Bayelsa",
-  "Benue",
-  "Borno",
-  "Cross River",
-  "Delta",
-  "Ebonyi",
-  "Edo",
-  "Ekiti",
-  "Enugu",
-  "Federal Capital Territory",
-  "Gombe",
-  "Imo",
-  "Jigawa",
-  "Kaduna",
-  "Kano",
-  "Katsina",
-  "Kebbi",
-  "Kogi",
-  "Kwara",
-  "Lagos",
-  "Nasarawa",
-  "Niger",
-  "Ogun",
-  "Ondo",
-  "Osun",
-  "Oyo",
-  "Plateau",
-  "Rivers",
-  "Sokoto",
-  "Taraba",
-  "Yobe",
-  "Zamfara",
-];
 
 function getInitials(name: string) {
   return name
@@ -94,22 +59,19 @@ export default async function VendorsPage({
 
   const savedState =
     currentUser?.role === "CUSTOMER"
-      ? currentUser.state ?? ""
+      ? normalizeNigerianState(currentUser.state)
       : "";
 
   const savedCity =
     currentUser?.role === "CUSTOMER"
-      ? currentUser.city ?? ""
+      ? String(currentUser.city ?? "").trim()
       : "";
 
   const rawSelectedState = hasStateParam
     ? String(params.state ?? "").trim()
     : savedState;
 
-  const selectedState =
-    rawSelectedState === "FCT"
-      ? "Federal Capital Territory"
-      : rawSelectedState;
+  const selectedState = normalizeNigerianState(rawSelectedState);
 
   const selectedCity = hasCityParam
     ? String(params.city ?? "").trim()
@@ -117,10 +79,32 @@ export default async function VendorsPage({
       ? ""
       : savedCity;
 
-  const locationFilter = {
-    ...(selectedState ? { state: selectedState } : {}),
-    ...(selectedCity ? { city: selectedCity } : {}),
-  };
+  const stateVariants = getStateFilterVariants(selectedState);
+
+  const locationAndConditions = [
+    ...(stateVariants.length > 0
+      ? [
+          {
+            OR: stateVariants.map((variant) => ({
+              state: {
+                equals: variant,
+                mode: "insensitive" as const,
+              },
+            })),
+          },
+        ]
+      : []),
+    ...(selectedCity
+      ? [
+          {
+            city: {
+              equals: selectedCity,
+              mode: "insensitive" as const,
+            },
+          },
+        ]
+      : []),
+  ];
 
   // All displayed vendors must have an active account
   // and completed KYC verification.
@@ -130,15 +114,69 @@ export default async function VendorsPage({
       status: "ACTIVE" as const,
     },
     kycStatus: "VERIFIED" as const,
-    ...locationFilter,
+    ...(locationAndConditions.length > 0
+      ? { AND: locationAndConditions }
+      : {}),
   };
+
+  const vendorAndConditions = [
+    ...locationAndConditions,
+    ...(search
+      ? [
+          {
+            OR: [
+              {
+                businessName: {
+                  contains: search,
+                  mode: "insensitive" as const,
+                },
+              },
+              {
+                user: {
+                  fullName: {
+                    contains: search,
+                    mode: "insensitive" as const,
+                  },
+                },
+              },
+              {
+                listings: {
+                  some: {
+                    status: "ACTIVE" as const,
+                    isAvailable: true,
+                    OR: [
+                      {
+                        title: {
+                          contains: search,
+                          mode: "insensitive" as const,
+                        },
+                      },
+                      {
+                        category: {
+                          contains: search,
+                          mode: "insensitive" as const,
+                        },
+                      },
+                    ],
+                  },
+                },
+              },
+            ],
+          },
+        ]
+      : []),
+  ];
 
   const [vendors, featuredVendors, cityRecords] = await Promise.all([
     // All vendors matching the selected search,
     // service and location filters.
     db.vendorProfile.findMany({
       where: {
-        ...baseWhere,
+        user: {
+          role: "VENDOR" as const,
+          status: "ACTIVE" as const,
+        },
+        kycStatus: "VERIFIED" as const,
 
         ...(segment
           ? {
@@ -148,25 +186,8 @@ export default async function VendorsPage({
             }
           : {}),
 
-        ...(search
-          ? {
-              OR: [
-                {
-                  businessName: {
-                    contains: search,
-                    mode: "insensitive" as const,
-                  },
-                },
-                {
-                  user: {
-                    fullName: {
-                      contains: search,
-                      mode: "insensitive" as const,
-                    },
-                  },
-                },
-              ],
-            }
+        ...(vendorAndConditions.length > 0
+          ? { AND: vendorAndConditions }
           : {}),
       },
 
@@ -213,7 +234,7 @@ export default async function VendorsPage({
     }),
 
     // Retrieve actual vendor cities within the selected state.
-    selectedState
+    stateVariants.length > 0
       ? db.vendorProfile.findMany({
           where: {
             user: {
@@ -221,7 +242,12 @@ export default async function VendorsPage({
               status: "ACTIVE",
             },
             kycStatus: "VERIFIED",
-            state: selectedState,
+            OR: stateVariants.map((variant) => ({
+              state: {
+                equals: variant,
+                mode: "insensitive" as const,
+              },
+            })),
             city: {
               not: null,
             },
@@ -240,9 +266,17 @@ export default async function VendorsPage({
       : Promise.resolve([]),
   ]);
 
-  const cities = cityRecords
-    .map((record) => record.city)
-    .filter((city): city is string => Boolean(city));
+  const seenCities = new Set<string>();
+  const cities: string[] = [];
+  for (const record of cityRecords) {
+    const clean = String(record.city ?? "").trim();
+    if (!clean) continue;
+    const lower = clean.toLowerCase();
+    if (!seenCities.has(lower)) {
+      seenCities.add(lower);
+      cities.push(clean);
+    }
+  }
 
   const locationLabel = selectedCity
     ? `${selectedCity}, ${selectedState}`
@@ -307,7 +341,7 @@ export default async function VendorsPage({
           search={search}
           selectedState={selectedState}
           selectedCity={selectedCity}
-          states={nigerianStates}
+          states={marketplaceNigerianStates}
           cities={cities}
         />
 

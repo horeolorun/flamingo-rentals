@@ -3,6 +3,8 @@
 
 import {
   FormEvent,
+  useEffect,
+  useRef,
   useState,
 } from "react";
 
@@ -10,6 +12,14 @@ import Link from "next/link";
 import {
   useRouter,
 } from "next/navigation";
+
+import {
+  ArrowLeft,
+  CheckCircle2,
+  Eye,
+  EyeOff,
+  FileText,
+} from "lucide-react";
 
 import {
   vendorSegments,
@@ -103,9 +113,36 @@ export default function SignupPage() {
   ] = useState("");
 
   const [
+    showPassword,
+    setShowPassword,
+  ] = useState(false);
+
+  const [
+    showConfirmPassword,
+    setShowConfirmPassword,
+  ] = useState(false);
+
+  const [
     selectedSegments,
     setSelectedSegments,
   ] = useState<string[]>([]);
+
+  const [
+    termsAccepted,
+    setTermsAccepted,
+  ] = useState(false);
+
+  const [
+    isTermsExpanded,
+    setIsTermsExpanded,
+  ] = useState(false);
+
+  const [
+    hasScrolledTermsToBottom,
+    setHasScrolledTermsToBottom,
+  ] = useState(false);
+
+  const termsScrollRef = useRef<HTMLDivElement | null>(null);
 
   const [
     marketingEmailsOptIn,
@@ -121,6 +158,62 @@ export default function SignupPage() {
     isSubmitting,
     setIsSubmitting,
   ] = useState(false);
+
+  useEffect(() => {
+    if (!isTermsExpanded) {
+      return;
+    }
+
+    const container = termsScrollRef.current;
+
+    if (!container) {
+      return;
+    }
+
+    container.scrollTop = 0;
+
+    const frameId = window.requestAnimationFrame(() => {
+      if (container.scrollHeight <= container.clientHeight + 8) {
+        setHasScrolledTermsToBottom(true);
+      }
+    });
+
+    return () => {
+      window.cancelAnimationFrame(frameId);
+    };
+  }, [isTermsExpanded]);
+
+  function openTermsView() {
+    setHasScrolledTermsToBottom(termsAccepted);
+    setIsTermsExpanded(true);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function handleTermsScroll() {
+    const container = termsScrollRef.current;
+
+    if (!container || hasScrolledTermsToBottom) {
+      return;
+    }
+
+    const reachedBottom =
+      container.scrollTop + container.clientHeight >=
+      container.scrollHeight - 8;
+
+    if (reachedBottom) {
+      setHasScrolledTermsToBottom(true);
+    }
+  }
+
+  function handleConfirmTerms() {
+    if (!hasScrolledTermsToBottom) {
+      return;
+    }
+
+    setTermsAccepted(true);
+    setIsTermsExpanded(false);
+    setError("");
+  }
 
   function toggleSegment(segment: string) {
     setSelectedSegments((current) =>
@@ -186,6 +279,11 @@ export default function SignupPage() {
       selectedSegments.length === 0
     ) {
       setError("Please select at least one business segment.");
+      return;
+    }
+
+    if (!termsAccepted) {
+      setError("Please read and accept the Terms & Conditions to create your account.");
       return;
     }
 
@@ -298,7 +396,7 @@ if (testOtp) {
     <main className="min-h-[calc(100vh-76px)] bg-[#FFF9FB] px-6 py-12">
       <div className="mx-auto max-w-2xl">
 
-        <div className="text-center">
+        <div className={isTermsExpanded ? "hidden" : "text-center"}>
           <p className="text-sm font-semibold uppercase tracking-wide text-[#B60152]">
             Join Flamingo
           </p>
@@ -312,9 +410,129 @@ if (testOtp) {
           </p>
         </div>
 
+        {isTermsExpanded && (
+          <section
+            aria-label="Terms and Conditions"
+            className="rounded-3xl border border-[#F0E3E9] bg-white p-6 shadow-sm sm:p-8"
+          >
+            <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#F0E3E9] pb-5">
+              <div>
+                <div className="inline-flex items-center gap-2 rounded-full bg-[#FCEBF2] px-3 py-1 text-xs font-semibold uppercase tracking-wide text-[#B60152]">
+                  <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+                  Draft Placeholder
+                </div>
+
+                <h2 className="mt-3 text-2xl font-bold text-[#29232A] sm:text-3xl">
+                  Terms &amp; Conditions
+                </h2>
+
+                <p className="mt-1 text-sm text-[#737373]">
+                  Please read through the full terms and scroll to the bottom to agree.
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setIsTermsExpanded(false)}
+                className="inline-flex items-center gap-2 rounded-xl border border-[#F0E3E9] bg-[#FFF9FB] px-4 py-2.5 text-sm font-semibold text-[#29232A] transition hover:border-[#B60152]/40 hover:text-[#B60152]"
+              >
+                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                Back to Sign Up
+              </button>
+            </div>
+
+            <div
+              ref={termsScrollRef}
+              onScroll={handleTermsScroll}
+              tabIndex={0}
+              className="mt-6 max-h-[min(55vh,420px)] space-y-5 overflow-y-auto rounded-2xl border border-[#F0E3E9] bg-[#FFF9FB] p-6 text-sm leading-7 text-[#4A434A] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B60152]/30"
+            >
+              <div className="rounded-xl border border-[#F0E3E9] bg-white px-4 py-3 text-xs leading-6 text-[#737373]">
+                <span className="font-semibold text-[#29232A]">
+                  Draft Notice:
+                </span>{" "}
+                These Terms &amp; Conditions are a generic draft placeholder provided for platform preview and account onboarding. Final legal terms may be updated prior to commercial launch.
+              </div>
+
+              <div>
+                <h3 className="text-base font-bold text-[#29232A]">
+                  1. Account Use &amp; Eligibility
+                </h3>
+                <p className="mt-1.5">
+                  By creating a Flamingo account as a Customer or Vendor, you confirm that all registration details provided are accurate, complete, and kept up to date. You are solely responsible for maintaining the confidentiality of your password and for all activities occurring under your account. Accounts must not be shared, transferred, or used for unlawful, fraudulent, or unauthorized commercial solicitations. Flamingo reserves the right to suspend or terminate accounts that violate platform standards or compromise community trust.
+                </p>
+              </div>
+
+              <div>
+                <h3 className="text-base font-bold text-[#29232A]">
+                  2. Equipment Rental Responsibilities
+                </h3>
+                <p className="mt-1.5">
+                  Customers agree to inspect rented equipment, decor, sound systems, lighting, canopies, seating, and event accessories upon delivery or collection, and to report any pre-existing defects immediately. Rented items must be used strictly for their intended event purpose, protected from weather exposure or misuse, and returned on schedule in the same working condition, allowing for ordinary wear and tear. Vendors agree to supply safe, clean, well-maintained inventory that matches listing descriptions, quantities, and agreed delivery timelines.
+                </p>
+              </div>
+
+              <div>
+                <h3 className="text-base font-bold text-[#29232A]">
+                  3. Payments, Deposits &amp; Cancellations
+                </h3>
+                <p className="mt-1.5">
+                  All rental bookings, package purchases, applicable delivery fees, and refundable security deposits are displayed clearly prior to checkout. Confirmed bookings remain subject to the cancellation window and refund schedule shown at the time of reservation. Late cancellations, no-shows, or unreturned equipment may result in partial or full forfeiture of booking fees or security deposits to cover vendor preparation and lost availability. Where a vendor cancels a confirmed booking, eligible customer payments will be refunded in accordance with Flamingo payout and dispute procedures.
+                </p>
+              </div>
+
+              <div>
+                <h3 className="text-base font-bold text-[#29232A]">
+                  4. Liability, Indemnity &amp; Platform Role
+                </h3>
+                <p className="mt-1.5">
+                  Flamingo operates as an online event marketplace connecting independent event vendors with customers and does not directly own, operate, or inspect third-party rental inventory. To the fullest extent permitted by applicable law, Flamingo is not liable for indirect, incidental, or consequential damages arising from event delays, third-party equipment failure, or venue restrictions. Customers accept financial responsibility for damage, loss, or theft of equipment while in their custody, and each party agrees to indemnify Flamingo against claims arising from their own negligence or breach of these terms.
+                </p>
+              </div>
+
+              <div className="border-t border-[#F0E3E9] pt-4 text-xs font-medium text-[#737373]">
+                End of Draft Placeholder Terms &amp; Conditions.
+              </div>
+            </div>
+
+            <div className="mt-6 flex flex-col gap-4 border-t border-[#F0E3E9] pt-5 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-center gap-2 text-sm text-[#737373]">
+                {hasScrolledTermsToBottom ? (
+                  <>
+                    <CheckCircle2
+                      className="h-4 w-4 shrink-0 text-[#B60152]"
+                      aria-hidden="true"
+                    />
+                    <span className="font-medium text-[#29232A]">
+                      You have reached the end of the Terms &amp; Conditions.
+                    </span>
+                  </>
+                ) : (
+                  <span>
+                    Scroll down to the bottom of these terms to confirm agreement.
+                  </span>
+                )}
+              </div>
+
+              <button
+                type="button"
+                disabled={!hasScrolledTermsToBottom}
+                onClick={handleConfirmTerms}
+                className="shrink-0 rounded-xl bg-[#B60152] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#970143] disabled:cursor-not-allowed disabled:opacity-45"
+              >
+                I Agree &amp; Accept Terms
+              </button>
+            </div>
+          </section>
+        )}
+
         <form
           onSubmit={handleSubmit}
-          className="mt-10 rounded-3xl border border-[#F0E3E9] bg-white p-8 shadow-sm"
+          className={
+            isTermsExpanded
+              ? "hidden"
+              : "mt-10 rounded-3xl border border-[#F0E3E9] bg-white p-8 shadow-sm"
+          }
         >
 
           {/* ACCOUNT TYPE */}
@@ -493,14 +711,30 @@ if (testOtp) {
                 Password
               </label>
 
-              <input
-                id="password"
-                type="password"
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-                placeholder="At least 8 characters"
-                className="mt-2 w-full rounded-xl border border-[#F0E3E9] px-4 py-3 outline-none transition focus:border-[#B60152]"
-              />
+              <div className="relative mt-2">
+                <input
+                  id="password"
+                  type={showPassword ? "text" : "password"}
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                  placeholder="At least 8 characters"
+                  className="w-full rounded-xl border border-[#F0E3E9] px-4 py-3 pr-12 outline-none transition focus:border-[#B60152]"
+                />
+
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((current) => !current)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  aria-pressed={showPassword}
+                  className="absolute inset-y-0 right-0 flex items-center px-3.5 text-[#737373] transition hover:text-[#B60152] focus:outline-none focus-visible:text-[#B60152]"
+                >
+                  {showPassword ? (
+                    <EyeOff className="h-5 w-5" aria-hidden="true" />
+                  ) : (
+                    <Eye className="h-5 w-5" aria-hidden="true" />
+                  )}
+                </button>
+              </div>
             </div>
 
             <div>
@@ -511,14 +745,36 @@ if (testOtp) {
                 Confirm password
               </label>
 
-              <input
-                id="confirmPassword"
-                type="password"
-                value={confirmPassword}
-                onChange={(event) => setConfirmPassword(event.target.value)}
-                placeholder="Repeat password"
-                className="mt-2 w-full rounded-xl border border-[#F0E3E9] px-4 py-3 outline-none transition focus:border-[#B60152]"
-              />
+              <div className="relative mt-2">
+                <input
+                  id="confirmPassword"
+                  type={showConfirmPassword ? "text" : "password"}
+                  value={confirmPassword}
+                  onChange={(event) => setConfirmPassword(event.target.value)}
+                  placeholder="Repeat password"
+                  className="w-full rounded-xl border border-[#F0E3E9] px-4 py-3 pr-12 outline-none transition focus:border-[#B60152]"
+                />
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    setShowConfirmPassword((current) => !current)
+                  }
+                  aria-label={
+                    showConfirmPassword
+                      ? "Hide confirm password"
+                      : "Show confirm password"
+                  }
+                  aria-pressed={showConfirmPassword}
+                  className="absolute inset-y-0 right-0 flex items-center px-3.5 text-[#737373] transition hover:text-[#B60152] focus:outline-none focus-visible:text-[#B60152]"
+                >
+                  {showConfirmPassword ? (
+                    <EyeOff className="h-5 w-5" aria-hidden="true" />
+                  ) : (
+                    <Eye className="h-5 w-5" aria-hidden="true" />
+                  )}
+                </button>
+              </div>
             </div>
 
           </div>
@@ -561,8 +817,44 @@ if (testOtp) {
             </div>
           )}
 
+          {/* TERMS AND CONDITIONS */}
+          <div className="mt-8 flex items-start gap-3 rounded-2xl border border-[#F0E3E9] bg-[#FFF9FB] p-4">
+            <input
+              id="termsAccepted"
+              type="checkbox"
+              checked={termsAccepted}
+              onChange={(event) => {
+                if (event.target.checked && !termsAccepted) {
+                  openTermsView();
+                  return;
+                }
+
+                setTermsAccepted(event.target.checked);
+              }}
+              className="mt-1 h-4 w-4 shrink-0 cursor-pointer accent-[#B60152]"
+            />
+
+            <div className="text-sm leading-6 text-[#737373]">
+              <label htmlFor="termsAccepted" className="cursor-pointer">
+                I agree to the{" "}
+              </label>
+              <button
+                type="button"
+                onClick={openTermsView}
+                className="font-semibold text-[#B60152] underline underline-offset-2 transition hover:text-[#970143]"
+              >
+                Terms &amp; Conditions
+              </button>
+              <span className="ml-1 text-xs text-[#737373]">
+                {termsAccepted
+                  ? "(Accepted)"
+                  : "(Required — click to read & scroll to accept)"}
+              </span>
+            </div>
+          </div>
+
           {/* MARKETING EMAIL */}
-          <label className="mt-8 flex cursor-pointer items-start gap-3 rounded-2xl bg-[#FFF9FB] p-4">
+          <label className="mt-4 flex cursor-pointer items-start gap-3 rounded-2xl bg-[#FFF9FB] p-4">
 
             <input
               type="checkbox"
