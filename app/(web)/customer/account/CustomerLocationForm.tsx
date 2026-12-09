@@ -13,7 +13,7 @@ type CustomerLocationFormProps = {
 };
 
 const inputClass =
-  "mt-2 w-full rounded-xl border border-[#F0E3E9] bg-white px-4 py-3 text-[#29232A] outline-none transition placeholder:text-gray-400 focus:border-[#B60152] focus:ring-4 focus:ring-[#B60152]/5";
+  "mt-2 min-h-[44px] w-full rounded-xl border border-[#F0E3E9] bg-white px-4 py-3 text-base text-[#29232A] outline-none transition placeholder:text-gray-400 focus:border-[#B60152] focus:ring-4 focus:ring-[#B60152]/5";
 
 export default function CustomerLocationForm({
   initialState,
@@ -87,7 +87,7 @@ export default function CustomerLocationForm({
     : savedState || "Not set";
 
   return (
-    <section className="mt-8 rounded-3xl border border-[#F0E3E9] bg-white p-6 shadow-sm sm:p-8">
+    <section className="mt-8 rounded-3xl border border-[#F0E3E9] bg-white p-5 shadow-sm sm:p-8">
       <div className="flex flex-col gap-3 border-b border-[#F0E3E9] pb-6 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-[#B60152]">
@@ -205,7 +205,7 @@ export default function CustomerLocationForm({
           <button
             type="submit"
             disabled={isSaving}
-            className="rounded-xl bg-[#B60152] px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#970143] disabled:cursor-not-allowed disabled:opacity-50"
+            className="min-h-[44px] w-full rounded-xl bg-[#B60152] px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#970143] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
           >
             {isSaving ? "Saving location..." : "Save location"}
           </button>

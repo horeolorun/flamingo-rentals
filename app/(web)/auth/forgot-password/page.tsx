@@ -114,7 +114,7 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <main className="min-h-[calc(100vh-76px)] bg-[#faf9fc] px-6 py-16">
+    <main className="min-h-[calc(100vh-76px)] bg-[#faf9fc] px-4 py-10 sm:px-6 sm:py-16">
       <div className="mx-auto max-w-md">
 
         <div className="text-center">
@@ -122,11 +122,11 @@ export default function ForgotPasswordPage() {
             Account recovery
           </p>
 
-          <h1 className="mt-3 text-4xl font-bold text-gray-900">
+          <h1 className="mt-3 text-3xl font-bold text-gray-900 sm:text-4xl">
             Forgot your password?
           </h1>
 
-          <p className="mt-3 text-gray-500">
+          <p className="mt-3 text-[#737373] sm:text-gray-500">
             Enter your email and we&apos;ll send you a verification code.
           </p>
         </div>
@@ -135,7 +135,7 @@ export default function ForgotPasswordPage() {
           onSubmit={
             handleSubmit
           }
-          className="mt-10 rounded-3xl border border-gray-100 bg-white p-8 shadow-sm"
+          className="mt-8 rounded-3xl border border-gray-100 bg-white p-5 shadow-sm sm:mt-10 sm:p-8"
         >
           <label
             htmlFor="email"
@@ -156,7 +156,7 @@ export default function ForgotPasswordPage() {
               )
             }
             placeholder="you@example.com"
-            className="mt-2 w-full rounded-xl border border-gray-200 px-4 py-3 outline-none focus:border-[#4f2a91]"
+            className="mt-2 min-h-[44px] w-full rounded-xl border border-gray-200 px-4 py-3 text-base outline-none focus:border-[#4f2a91]"
           />
 
           {error && (
@@ -170,7 +170,7 @@ export default function ForgotPasswordPage() {
             disabled={
               isSubmitting
             }
-            className="mt-6 w-full rounded-xl bg-[#4f2a91] px-6 py-3.5 font-semibold text-white transition hover:bg-[#3e2174] disabled:opacity-50"
+            className="mt-6 min-h-[44px] w-full rounded-xl bg-[#4f2a91] px-6 py-3.5 font-semibold text-white transition hover:bg-[#3e2174] disabled:opacity-50"
           >
             {isSubmitting
               ? "Sending code..."

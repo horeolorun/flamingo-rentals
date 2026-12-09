@@ -286,13 +286,13 @@ export default async function VendorsPage({
     <main className="min-h-screen bg-[#FFF9FB]">
       {/* PAGE INTRODUCTION */}
       <section className="border-b border-[#F0E3E9] bg-gradient-to-br from-[#FCEBF2] via-white to-[#FFF6F9]">
-        <div className="mx-auto max-w-7xl px-5 py-10 sm:px-6 sm:py-12">
+        <div className="mx-auto max-w-7xl px-4 py-9 sm:px-6 sm:py-12">
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#B60152]">
             Flamingo marketplace
           </p>
 
           <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-            <div>
+            <div className="min-w-0">
               <h1 className="text-3xl font-bold tracking-tight text-[#29232A] sm:text-4xl">
                 Find the right vendor
                 <br className="hidden sm:block" /> for your event.
@@ -305,7 +305,7 @@ export default async function VendorsPage({
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3 text-sm font-medium text-[#737373]">
+            <div className="flex flex-wrap items-center gap-2.5 text-sm font-medium text-[#737373] sm:gap-3">
               <p>
                 Showing vendors in{" "}
                 <span className="font-bold text-[#B60152]">
@@ -316,7 +316,7 @@ export default async function VendorsPage({
               {(selectedState || selectedCity) && (
                 <Link
                   href="/customer/vendors?state=&city="
-                  className="rounded-full border border-[#EAD5DF] bg-white px-3 py-1 text-xs font-semibold text-[#B60152] transition hover:bg-[#FCEBF2]"
+                  className="inline-flex min-h-[44px] items-center rounded-full border border-[#EAD5DF] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#B60152] transition hover:bg-[#FCEBF2] sm:min-h-0 sm:px-3 sm:py-1"
                 >
                   View all locations
                 </Link>
@@ -324,7 +324,7 @@ export default async function VendorsPage({
 
               <Link
                 href="/customer/bundles"
-                className="rounded-xl bg-[#B60152] px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-[#C40032]"
+                className="inline-flex min-h-[44px] items-center rounded-xl bg-[#B60152] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#C40032] sm:min-h-0 sm:px-3.5 sm:py-1.5"
               >
                 Explore packages →
               </Link>
@@ -333,7 +333,7 @@ export default async function VendorsPage({
         </div>
       </section>
 
-      <div className="mx-auto max-w-7xl px-5 py-8 sm:px-6 sm:py-10">
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10">
         {/* SEARCH, SERVICE AND LOCATION FILTERS */}
         <VendorDiscoveryFilters
           segments={vendorSegments}
@@ -369,7 +369,7 @@ export default async function VendorsPage({
           </div>
 
           {featuredVendors.length > 0 ? (
-            <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+            <div className="mt-5 grid grid-cols-1 gap-3 min-[380px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
               {featuredVendors.map((vendor) => {
                 const businessName =
                   vendor.businessName?.trim() ||
@@ -388,7 +388,7 @@ export default async function VendorsPage({
                   <Link
                     key={vendor.id}
                     href={`/customer/vendors/${vendor.id}`}
-                    className="group rounded-2xl border border-[#F0E3E9] bg-white p-3 transition hover:-translate-y-1 hover:border-[#E7B5CC] hover:shadow-md sm:p-4"
+                    className="group min-w-0 overflow-hidden rounded-2xl border border-[#F0E3E9] bg-white p-3.5 transition hover:-translate-y-1 hover:border-[#E7B5CC] hover:shadow-md sm:p-4"
                   >
                     <div className="flex items-start justify-between gap-2">
                       {vendor.logoUrl ? (
@@ -403,12 +403,12 @@ export default async function VendorsPage({
                         </div>
                       )}
 
-                      <span className="rounded-full bg-green-50 px-2 py-1 text-[10px] font-bold text-green-700">
+                      <span className="shrink-0 rounded-full bg-green-50 px-2 py-1 text-[10px] font-bold text-green-700">
                         Verified
                       </span>
                     </div>
 
-                    <h3 className="mt-3 line-clamp-2 text-sm font-bold text-[#29232A] group-hover:text-[#B60152]">
+                    <h3 className="mt-3 line-clamp-2 break-words text-sm font-bold text-[#29232A] group-hover:text-[#B60152]">
                       {businessName}
                     </h3>
 
@@ -416,7 +416,7 @@ export default async function VendorsPage({
                       {vendor.segments.slice(0, 2).map((service) => (
                         <span
                           key={service}
-                          className="rounded-full bg-[#FFF6F9] px-2 py-1 text-[10px] font-medium text-[#8A526C]"
+                          className="max-w-full truncate rounded-full bg-[#FFF6F9] px-2 py-1 text-[10px] font-medium text-[#8A526C]"
                         >
                           {service}
                         </span>
@@ -523,7 +523,7 @@ export default async function VendorsPage({
 
               <Link
                 href="/customer/vendors?state=&city="
-                className="mt-6 inline-flex rounded-xl bg-[#B60152] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#C40032]"
+                className="mt-6 inline-flex min-h-[44px] items-center rounded-xl bg-[#B60152] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#C40032]"
               >
                 Show all vendors & locations
               </Link>

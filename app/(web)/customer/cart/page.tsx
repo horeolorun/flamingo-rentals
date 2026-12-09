@@ -457,13 +457,13 @@ export default function CustomerCartPage() {
   }
 
   return (
-    <main className="min-h-[70vh] bg-[#FFF9FB] px-4 py-10 sm:px-6 lg:px-8">
+    <main className="min-h-[70vh] bg-[#FFF9FB] px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
       <div className="mx-auto max-w-6xl">
         {/* PAGE HEADING */}
         <div className="mb-8">
           <Link
             href="/"
-            className="mb-4 inline-flex items-center gap-2 text-sm font-semibold text-gray-500 transition hover:text-primary"
+            className="mb-4 inline-flex min-h-[44px] items-center gap-2 text-sm font-semibold text-gray-500 transition hover:text-primary sm:min-h-0"
           >
             <span aria-hidden="true">←</span>
             Continue exploring
@@ -533,31 +533,31 @@ export default function CustomerCartPage() {
             <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
               <Link
                 href="/customer/bundles"
-                className="inline-flex items-center justify-center rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-primary-dark"
+                className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-primary-dark"
               >
                 Explore Packages
               </Link>
               <Link
                 href="/customer/vendors"
-                className="inline-flex items-center justify-center rounded-xl border border-[#EAD5DF] bg-white px-6 py-3 text-sm font-semibold text-primary shadow-sm transition hover:bg-[#FCEBF2]"
+                className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-[#EAD5DF] bg-white px-6 py-3 text-sm font-semibold text-primary shadow-sm transition hover:bg-[#FCEBF2]"
               >
                 Explore Vendors
               </Link>
             </div>
           </div>
         ) : (
-          <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
+          <div className="grid gap-6 sm:gap-8 lg:grid-cols-[1fr_360px]">
             {/* CART ITEMS & BUNDLES */}
-            <section className="space-y-4">
+            <section className="min-w-0 space-y-4">
               {/* SELECT ALL */}
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#F0E3E9] bg-white px-5 py-4 shadow-sm">
-                <label className="flex cursor-pointer items-center gap-3 text-sm font-semibold text-gray-800">
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#F0E3E9] bg-white px-4 py-3.5 shadow-sm sm:px-5 sm:py-4">
+                <label className="flex min-h-[44px] cursor-pointer items-center gap-3 text-sm font-semibold text-gray-800 sm:min-h-0">
                   <input
                     type="checkbox"
                     checked={allSelected}
                     onChange={toggleAllItems}
                     disabled={loadingItemId !== null}
-                    className="h-4 w-4 accent-[#B60152]"
+                    className="h-5 w-5 accent-[#B60152] sm:h-4 sm:w-4"
                   />
                   Select all items & packages
                 </label>
@@ -579,7 +579,7 @@ export default function CustomerCartPage() {
                 return (
                   <article
                     key={bundle.id}
-                    className={`rounded-2xl border border-[#EAC6D5] bg-white p-5 shadow-sm transition ${
+                    className={`rounded-2xl border border-[#EAC6D5] bg-white p-4 shadow-sm transition sm:p-5 ${
                       !bundle.isSelected ? "opacity-75" : ""
                     }`}
                   >
@@ -596,10 +596,10 @@ export default function CustomerCartPage() {
                           }
                           disabled={isUpdating || loadingItemId !== null}
                           aria-label={`Select ${bundle.title}`}
-                          className="mt-2 h-4 w-4 shrink-0 accent-[#B60152]"
+                          className="mt-2 h-5 w-5 shrink-0 accent-[#B60152] sm:h-4 sm:w-4"
                         />
 
-                        <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-xl bg-[#FCEBF2] text-[#B60152] sm:hidden">
+                        <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-xl bg-[#FCEBF2] text-[#B60152] sm:hidden">
                           <Package className="h-8 w-8" />
                         </div>
                       </div>
@@ -709,7 +709,7 @@ export default function CustomerCartPage() {
                             type="button"
                             onClick={() => setEditingBundle(bundle)}
                             disabled={isUpdating || loadingItemId !== null}
-                            className="inline-flex items-center gap-1.5 rounded-xl border border-[#EAC6D5] bg-[#FFF9FB] px-3.5 py-2 text-xs font-semibold text-[#B60152] transition hover:bg-[#FCEBF2] disabled:opacity-40"
+                            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#EAC6D5] bg-[#FFF9FB] px-3.5 py-2 text-xs font-semibold text-[#B60152] transition hover:bg-[#FCEBF2] disabled:opacity-40 sm:min-h-0"
                           >
                             <Edit3 className="h-3.5 w-3.5" />
                             {hasDates
@@ -718,19 +718,19 @@ export default function CustomerCartPage() {
                           </button>
 
                           {confirmRemoveId === bundle.id ? (
-                            <div className="flex items-center gap-2">
+                            <div className="flex flex-wrap items-center gap-2">
                               <button
                                 type="button"
                                 onClick={() => removeCartBundle(bundle.id)}
                                 disabled={isUpdating}
-                                className="rounded-lg bg-red-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-700 disabled:opacity-50"
+                                className="min-h-[44px] rounded-lg bg-red-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-700 disabled:opacity-50 sm:min-h-0"
                               >
                                 {isUpdating ? "Removing..." : "Confirm remove"}
                               </button>
                               <button
                                 type="button"
                                 onClick={() => setConfirmRemoveId(null)}
-                                className="rounded-lg border border-gray-200 px-2.5 py-1.5 text-xs font-semibold text-gray-600 hover:bg-gray-50"
+                                className="min-h-[44px] rounded-lg border border-gray-200 px-3 py-1.5 text-xs font-semibold text-gray-600 hover:bg-gray-50 sm:min-h-0 sm:px-2.5"
                               >
                                 Keep
                               </button>
@@ -740,7 +740,7 @@ export default function CustomerCartPage() {
                               type="button"
                               onClick={() => setConfirmRemoveId(bundle.id)}
                               disabled={loadingItemId !== null}
-                              className="inline-flex items-center gap-1 text-xs font-semibold text-gray-500 transition hover:text-red-600 disabled:opacity-40"
+                              className="inline-flex min-h-[44px] items-center gap-1 px-2 text-xs font-semibold text-gray-500 transition hover:text-red-600 disabled:opacity-40 sm:min-h-0 sm:px-0"
                             >
                               <Trash2 className="h-3.5 w-3.5" />
                               Remove
@@ -766,7 +766,7 @@ export default function CustomerCartPage() {
                 return (
                   <article
                     key={item.id}
-                    className={`rounded-2xl border border-[#F0E3E9] bg-white p-5 shadow-sm transition ${
+                    className={`rounded-2xl border border-[#F0E3E9] bg-white p-4 shadow-sm transition sm:p-5 ${
                       !item.isSelected ? "opacity-75" : ""
                     }`}
                   >
@@ -783,10 +783,10 @@ export default function CustomerCartPage() {
                           }
                           disabled={isUpdating || loadingItemId !== null}
                           aria-label={`Select ${item.listing.title}`}
-                          className="mt-2 h-4 w-4 shrink-0 accent-[#B60152]"
+                          className="mt-2 h-5 w-5 shrink-0 accent-[#B60152] sm:h-4 sm:w-4"
                         />
 
-                        <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-xl bg-[#FFF0F5] text-3xl sm:hidden">
+                        <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-xl bg-[#FFF0F5] text-3xl sm:hidden">
                           🛍️
                         </div>
                       </div>
@@ -861,7 +861,7 @@ export default function CustomerCartPage() {
                             type="button"
                             onClick={() => setEditingItem(item)}
                             disabled={isUpdating || loadingItemId !== null}
-                            className="inline-flex items-center gap-1.5 rounded-xl border border-[#EAC6D5] bg-[#FFF9FB] px-3.5 py-2 text-xs font-semibold text-[#B60152] transition hover:bg-[#FCEBF2] disabled:opacity-40"
+                            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#EAC6D5] bg-[#FFF9FB] px-3.5 py-2 text-xs font-semibold text-[#B60152] transition hover:bg-[#FCEBF2] disabled:opacity-40 sm:min-h-0"
                           >
                             <Edit3 className="h-3.5 w-3.5" />
                             {item.hasRequiredBookingDetails
@@ -870,19 +870,19 @@ export default function CustomerCartPage() {
                           </button>
 
                           {confirmRemoveId === item.id ? (
-                            <div className="flex items-center gap-2">
+                            <div className="flex flex-wrap items-center gap-2">
                               <button
                                 type="button"
                                 onClick={() => removeCartItem(item.id)}
                                 disabled={isUpdating}
-                                className="rounded-lg bg-red-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-700 disabled:opacity-50"
+                                className="min-h-[44px] rounded-lg bg-red-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-700 disabled:opacity-50 sm:min-h-0"
                               >
                                 {isUpdating ? "Removing..." : "Confirm remove"}
                               </button>
                               <button
                                 type="button"
                                 onClick={() => setConfirmRemoveId(null)}
-                                className="rounded-lg border border-gray-200 px-2.5 py-1.5 text-xs font-semibold text-gray-600 hover:bg-gray-50"
+                                className="min-h-[44px] rounded-lg border border-gray-200 px-3 py-1.5 text-xs font-semibold text-gray-600 hover:bg-gray-50 sm:min-h-0 sm:px-2.5"
                               >
                                 Keep
                               </button>
@@ -892,7 +892,7 @@ export default function CustomerCartPage() {
                               type="button"
                               onClick={() => setConfirmRemoveId(item.id)}
                               disabled={loadingItemId !== null}
-                              className="inline-flex items-center gap-1 text-xs font-semibold text-gray-500 transition hover:text-red-600 disabled:opacity-40"
+                              className="inline-flex min-h-[44px] items-center gap-1 px-2 text-xs font-semibold text-gray-500 transition hover:text-red-600 disabled:opacity-40 sm:min-h-0 sm:px-0"
                             >
                               <Trash2 className="h-3.5 w-3.5" />
                               Remove
@@ -962,7 +962,7 @@ export default function CustomerCartPage() {
                   loadingItemId !== null ||
                   isStartingCheckout
                 }
-                className="mt-7 w-full rounded-xl bg-primary px-5 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-primary-dark disabled:cursor-not-allowed disabled:bg-gray-300"
+                className="mt-7 min-h-[44px] w-full rounded-xl bg-primary px-5 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-primary-dark disabled:cursor-not-allowed disabled:bg-gray-300"
               >
                 {isStartingCheckout
                   ? "Checking availability..."

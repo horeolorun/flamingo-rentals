@@ -96,10 +96,10 @@ export default function LoginForm({
   }
 
   const inputClass =
-    "mt-2 w-full rounded-xl border border-[#F0E3E9] bg-white px-4 py-3 text-[#29232A] outline-none transition placeholder:text-gray-400 focus:border-[#B60152] focus:ring-4 focus:ring-[#B60152]/5";
+    "mt-2 min-h-[44px] w-full rounded-xl border border-[#F0E3E9] bg-white px-4 py-3 text-base text-[#29232A] outline-none transition placeholder:text-gray-400 focus:border-[#B60152] focus:ring-4 focus:ring-[#B60152]/5";
 
   return (
-    <main className="min-h-[calc(100vh-76px)] bg-[#FFF9FB] px-5 py-16 sm:px-6">
+    <main className="min-h-[calc(100vh-76px)] bg-[#FFF9FB] px-4 py-10 sm:px-6 sm:py-16">
       <div className="mx-auto max-w-md">
 
         {/* PAGE HEADER */}
@@ -120,7 +120,7 @@ export default function LoginForm({
         {/* LOGIN FORM */}
         <form
           onSubmit={handleSubmit}
-          className="mt-10 rounded-3xl border border-[#F0E3E9] bg-white p-7 shadow-sm sm:p-8"
+          className="mt-8 rounded-3xl border border-[#F0E3E9] bg-white p-5 shadow-sm sm:mt-10 sm:p-8"
         >
           {wasVerified && (
             <div className="mb-6 rounded-xl border border-green-100 bg-green-50 px-4 py-3 text-sm font-medium leading-6 text-green-700">
@@ -173,7 +173,7 @@ export default function LoginForm({
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
                 placeholder="Enter your password"
-                className="w-full rounded-xl border border-[#F0E3E9] bg-white px-4 py-3 pr-12 text-[#29232A] outline-none transition placeholder:text-gray-400 focus:border-[#B60152] focus:ring-4 focus:ring-[#B60152]/5"
+                className="min-h-[44px] w-full rounded-xl border border-[#F0E3E9] bg-white px-4 py-3 pr-12 text-base text-[#29232A] outline-none transition placeholder:text-gray-400 focus:border-[#B60152] focus:ring-4 focus:ring-[#B60152]/5"
               />
 
               <button
@@ -181,7 +181,7 @@ export default function LoginForm({
                 onClick={() => setShowPassword((current) => !current)}
                 aria-label={showPassword ? "Hide password" : "Show password"}
                 aria-pressed={showPassword}
-                className="absolute inset-y-0 right-0 flex items-center px-3.5 text-[#737373] transition hover:text-[#B60152] focus:outline-none focus-visible:text-[#B60152]"
+                className="absolute inset-y-0 right-0 flex min-w-[44px] items-center justify-center px-3.5 text-[#737373] transition hover:text-[#B60152] focus:outline-none focus-visible:text-[#B60152]"
               >
                 {showPassword ? (
                   <EyeOff className="h-5 w-5" aria-hidden="true" />
@@ -194,7 +194,7 @@ export default function LoginForm({
             <div className="mt-3 text-right">
               <Link
                 href="/auth/forgot-password"
-                className="text-sm font-semibold text-[#B60152] transition hover:text-[#970143] hover:underline"
+                className="inline-flex min-h-[44px] items-center text-sm font-semibold text-[#B60152] transition hover:text-[#970143] hover:underline sm:min-h-0"
               >
                 Forgot password?
               </Link>
@@ -212,7 +212,7 @@ export default function LoginForm({
           <button
             type="submit"
             disabled={isSubmitting}
-            className="mt-8 w-full rounded-xl bg-[#B60152] px-6 py-3.5 font-semibold text-white shadow-sm transition hover:bg-[#970143] disabled:cursor-not-allowed disabled:opacity-50"
+            className="mt-8 min-h-[44px] w-full rounded-xl bg-[#B60152] px-6 py-3.5 font-semibold text-white shadow-sm transition hover:bg-[#970143] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {isSubmitting ? "Signing in..." : "Sign in"}
           </button>

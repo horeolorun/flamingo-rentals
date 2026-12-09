@@ -165,14 +165,14 @@ export default function CustomerBookingsPage() {
   }
 
   return (
-    <main className="min-h-[calc(100vh-73px)] bg-[#FFF9FB] px-6 py-14">
+    <main className="min-h-[calc(100vh-73px)] bg-[#FFF9FB] px-4 py-10 sm:px-6 sm:py-14">
       <div className="mx-auto max-w-5xl">
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
+          <div className="min-w-0">
             <p className="text-sm font-semibold uppercase tracking-wide text-[#B60152]">
               Customer Bookings
             </p>
-            <h1 className="mt-2 text-4xl font-bold text-[#29232A]">
+            <h1 className="mt-2 text-3xl font-bold text-[#29232A] sm:text-4xl">
               My Bookings
             </h1>
             <p className="mt-2 text-[#737373]">
@@ -182,7 +182,7 @@ export default function CustomerBookingsPage() {
 
           <Link
             href="/customer/vendors"
-            className="rounded-xl bg-[#B60152] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#C40032]"
+            className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-[#B60152] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#C40032]"
           >
             Browse Vendors
           </Link>
@@ -223,7 +223,7 @@ export default function CustomerBookingsPage() {
             </p>
             <Link
               href="/customer/cart"
-              className="mt-6 inline-flex rounded-xl border border-[#EAC6D5] bg-[#FFF9FB] px-5 py-2.5 text-sm font-semibold text-[#B60152] transition hover:bg-[#FCEBF2]"
+              className="mt-6 inline-flex min-h-[44px] items-center rounded-xl border border-[#EAC6D5] bg-[#FFF9FB] px-5 py-2.5 text-sm font-semibold text-[#B60152] transition hover:bg-[#FCEBF2]"
             >
               Go to booking cart
             </Link>
@@ -233,10 +233,10 @@ export default function CustomerBookingsPage() {
             {bookings.map((booking) => (
               <article
                 key={booking.id}
-                className="rounded-2xl border border-[#F0E3E9] bg-white p-6 shadow-sm"
+                className="min-w-0 rounded-2xl border border-[#F0E3E9] bg-white p-4 shadow-sm sm:p-6"
               >
                 <div className="flex flex-wrap items-start justify-between gap-4">
-                  <div>
+                  <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2.5">
                       <span
                         className={`rounded-full border px-3 py-1 text-xs font-bold ${statusBadge(
@@ -287,12 +287,12 @@ export default function CustomerBookingsPage() {
 
                   {booking.status === "PAID" && (
                     confirmCancelId === booking.id ? (
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         <button
                           type="button"
                           onClick={() => handleCancelBooking(booking.id)}
                           disabled={cancellingId === booking.id}
-                          className="rounded-xl bg-red-600 px-4 py-2 text-xs font-semibold text-white hover:bg-red-700 disabled:opacity-50"
+                          className="min-h-[44px] rounded-xl bg-red-600 px-4 py-2 text-xs font-semibold text-white hover:bg-red-700 disabled:opacity-50 sm:min-h-0"
                         >
                           {cancellingId === booking.id
                             ? "Cancelling..."
@@ -301,7 +301,7 @@ export default function CustomerBookingsPage() {
                         <button
                           type="button"
                           onClick={() => setConfirmCancelId(null)}
-                          className="rounded-xl border border-gray-200 px-3 py-2 text-xs font-semibold text-gray-600"
+                          className="min-h-[44px] rounded-xl border border-gray-200 px-3 py-2 text-xs font-semibold text-gray-600 sm:min-h-0"
                         >
                           Keep booking
                         </button>
@@ -310,7 +310,7 @@ export default function CustomerBookingsPage() {
                       <button
                         type="button"
                         onClick={() => setConfirmCancelId(booking.id)}
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-red-200 px-4 py-2 text-xs font-semibold text-red-700 transition hover:bg-red-50"
+                        className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-red-200 px-4 py-2 text-xs font-semibold text-red-700 transition hover:bg-red-50 sm:min-h-0"
                       >
                         <XCircle className="h-4 w-4" />
                         Cancel booking

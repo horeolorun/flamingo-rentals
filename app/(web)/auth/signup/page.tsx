@@ -393,7 +393,7 @@ if (testOtp) {
   }
 
   return (
-    <main className="min-h-[calc(100vh-76px)] bg-[#FFF9FB] px-6 py-12">
+    <main className="min-h-[calc(100dvh-76px)] bg-[#FFF9FB] px-4 py-8 sm:px-6 sm:py-12">
       <div className="mx-auto max-w-2xl">
 
         <div className={isTermsExpanded ? "hidden" : "text-center"}>
@@ -401,7 +401,7 @@ if (testOtp) {
             Join Flamingo
           </p>
 
-          <h1 className="mt-3 text-4xl font-bold text-[#29232A]">
+          <h1 className="mt-3 text-3xl font-bold text-[#29232A] sm:text-4xl">
             Create your account
           </h1>
 
@@ -413,16 +413,16 @@ if (testOtp) {
         {isTermsExpanded && (
           <section
             aria-label="Terms and Conditions"
-            className="rounded-3xl border border-[#F0E3E9] bg-white p-6 shadow-sm sm:p-8"
+            className="flex max-h-[calc(100dvh-112px)] flex-col overflow-hidden rounded-3xl border border-[#F0E3E9] bg-white p-4 shadow-sm sm:block sm:max-h-none sm:overflow-visible sm:p-8"
           >
-            <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#F0E3E9] pb-5">
-              <div>
+            <div className="flex shrink-0 flex-wrap items-start justify-between gap-3 border-b border-[#F0E3E9] pb-4 sm:gap-4 sm:pb-5">
+              <div className="min-w-0">
                 <div className="inline-flex items-center gap-2 rounded-full bg-[#FCEBF2] px-3 py-1 text-xs font-semibold uppercase tracking-wide text-[#B60152]">
                   <FileText className="h-3.5 w-3.5" aria-hidden="true" />
                   Draft Placeholder
                 </div>
 
-                <h2 className="mt-3 text-2xl font-bold text-[#29232A] sm:text-3xl">
+                <h2 className="mt-2.5 text-2xl font-bold text-[#29232A] sm:mt-3 sm:text-3xl">
                   Terms &amp; Conditions
                 </h2>
 
@@ -434,7 +434,7 @@ if (testOtp) {
               <button
                 type="button"
                 onClick={() => setIsTermsExpanded(false)}
-                className="inline-flex items-center gap-2 rounded-xl border border-[#F0E3E9] bg-[#FFF9FB] px-4 py-2.5 text-sm font-semibold text-[#29232A] transition hover:border-[#B60152]/40 hover:text-[#B60152]"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[#F0E3E9] bg-[#FFF9FB] px-4 py-2.5 text-sm font-semibold text-[#29232A] transition hover:border-[#B60152]/40 hover:text-[#B60152]"
               >
                 <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                 Back to Sign Up
@@ -445,7 +445,7 @@ if (testOtp) {
               ref={termsScrollRef}
               onScroll={handleTermsScroll}
               tabIndex={0}
-              className="mt-6 max-h-[min(55vh,420px)] space-y-5 overflow-y-auto rounded-2xl border border-[#F0E3E9] bg-[#FFF9FB] p-6 text-sm leading-7 text-[#4A434A] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B60152]/30"
+              className="mt-4 min-h-0 flex-1 space-y-5 overflow-y-auto rounded-2xl border border-[#F0E3E9] bg-[#FFF9FB] p-4 text-sm leading-7 text-[#4A434A] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B60152]/30 sm:mt-6 sm:max-h-[min(55vh,420px)] sm:flex-none sm:p-6"
             >
               <div className="rounded-xl border border-[#F0E3E9] bg-white px-4 py-3 text-xs leading-6 text-[#737373]">
                 <span className="font-semibold text-[#29232A]">
@@ -495,8 +495,8 @@ if (testOtp) {
               </div>
             </div>
 
-            <div className="mt-6 flex flex-col gap-4 border-t border-[#F0E3E9] pt-5 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex items-center gap-2 text-sm text-[#737373]">
+            <div className="mt-4 flex shrink-0 flex-col gap-3 border-t border-[#F0E3E9] pt-4 sm:mt-6 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:pt-5">
+              <div className="flex items-center gap-2 text-xs text-[#737373] sm:text-sm">
                 {hasScrolledTermsToBottom ? (
                   <>
                     <CheckCircle2
@@ -518,7 +518,7 @@ if (testOtp) {
                 type="button"
                 disabled={!hasScrolledTermsToBottom}
                 onClick={handleConfirmTerms}
-                className="shrink-0 rounded-xl bg-[#B60152] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#970143] disabled:cursor-not-allowed disabled:opacity-45"
+                className="min-h-[44px] w-full shrink-0 rounded-xl bg-[#B60152] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#970143] disabled:cursor-not-allowed disabled:opacity-45 sm:w-auto"
               >
                 I Agree &amp; Accept Terms
               </button>
@@ -531,7 +531,7 @@ if (testOtp) {
           className={
             isTermsExpanded
               ? "hidden"
-              : "mt-10 rounded-3xl border border-[#F0E3E9] bg-white p-8 shadow-sm"
+              : "mt-8 rounded-3xl border border-[#F0E3E9] bg-white p-5 shadow-sm sm:mt-10 sm:p-8"
           }
         >
 
@@ -546,7 +546,7 @@ if (testOtp) {
               <button
                 type="button"
                 onClick={() => setAccountType("CUSTOMER")}
-                className={`rounded-xl border px-4 py-4 text-sm font-semibold transition ${
+                className={`min-h-[44px] rounded-xl border px-4 py-3.5 text-sm font-semibold transition sm:py-4 ${
                   accountType === "CUSTOMER"
                     ? "border-[#B60152] bg-[#FCEBF2] text-[#B60152]"
                     : "border-[#F0E3E9] text-[#737373] hover:border-[#B60152]/40"
@@ -558,7 +558,7 @@ if (testOtp) {
               <button
                 type="button"
                 onClick={() => setAccountType("VENDOR")}
-                className={`rounded-xl border px-4 py-4 text-sm font-semibold transition ${
+                className={`min-h-[44px] rounded-xl border px-4 py-3.5 text-sm font-semibold transition sm:py-4 ${
                   accountType === "VENDOR"
                     ? "border-[#B60152] bg-[#FCEBF2] text-[#B60152]"
                     : "border-[#F0E3E9] text-[#737373] hover:border-[#B60152]/40"
@@ -585,7 +585,7 @@ if (testOtp) {
               value={fullName}
               onChange={(event) => setFullName(event.target.value)}
               placeholder="Enter your full name"
-              className="mt-2 w-full rounded-xl border border-[#F0E3E9] px-4 py-3 outline-none transition focus:border-[#B60152] focus:ring-2 focus:ring-[#B60152]/10"
+              className="mt-2 min-h-[44px] w-full rounded-xl border border-[#F0E3E9] px-4 py-3 text-base outline-none transition focus:border-[#B60152] focus:ring-2 focus:ring-[#B60152]/10"
             />
           </div>
 
@@ -604,13 +604,13 @@ if (testOtp) {
               value={email}
               onChange={(event) => setEmail(event.target.value)}
               placeholder="you@example.com"
-              className="mt-2 w-full rounded-xl border border-[#F0E3E9] px-4 py-3 outline-none transition focus:border-[#B60152] focus:ring-2 focus:ring-[#B60152]/10"
+              className="mt-2 min-h-[44px] w-full rounded-xl border border-[#F0E3E9] px-4 py-3 text-base outline-none transition focus:border-[#B60152] focus:ring-2 focus:ring-[#B60152]/10"
             />
           </div>
 
           {/* CUSTOMER LOCATION */}
           {accountType === "CUSTOMER" && (
-            <div className="mt-6 rounded-2xl border border-[#F0E3E9] bg-[#FFF9FB] p-5">
+            <div className="mt-6 rounded-2xl border border-[#F0E3E9] bg-[#FFF9FB] p-4 sm:p-5">
 
               <h2 className="text-base font-bold text-[#29232A]">
                 Where are you based?
@@ -636,7 +636,7 @@ if (testOtp) {
                     value={state}
                     onChange={(event) => setState(event.target.value)}
                     required
-                    className="mt-2 w-full rounded-xl border border-[#F0E3E9] bg-white px-4 py-3 outline-none transition focus:border-[#B60152] focus:ring-2 focus:ring-[#B60152]/10"
+                    className="mt-2 min-h-[44px] w-full rounded-xl border border-[#F0E3E9] bg-white px-4 py-3 text-base outline-none transition focus:border-[#B60152] focus:ring-2 focus:ring-[#B60152]/10"
                   >
                     <option value="">
                       Select your state
@@ -667,7 +667,7 @@ if (testOtp) {
                     value={city}
                     onChange={(event) => setCity(event.target.value)}
                     placeholder="e.g. Ikeja"
-                    className="mt-2 w-full rounded-xl border border-[#F0E3E9] bg-white px-4 py-3 outline-none transition focus:border-[#B60152] focus:ring-2 focus:ring-[#B60152]/10"
+                    className="mt-2 min-h-[44px] w-full rounded-xl border border-[#F0E3E9] bg-white px-4 py-3 text-base outline-none transition focus:border-[#B60152] focus:ring-2 focus:ring-[#B60152]/10"
                   />
                 </div>
 
@@ -691,7 +691,7 @@ if (testOtp) {
                 value={phone}
                 onChange={(event) => setPhone(event.target.value)}
                 placeholder="+234..."
-                className="mt-2 w-full rounded-xl border border-[#F0E3E9] px-4 py-3 outline-none transition focus:border-[#B60152]"
+                className="mt-2 min-h-[44px] w-full rounded-xl border border-[#F0E3E9] px-4 py-3 text-base outline-none transition focus:border-[#B60152]"
               />
 
               <p className="mt-2 text-xs text-[#737373]">
@@ -718,7 +718,7 @@ if (testOtp) {
                   value={password}
                   onChange={(event) => setPassword(event.target.value)}
                   placeholder="At least 8 characters"
-                  className="w-full rounded-xl border border-[#F0E3E9] px-4 py-3 pr-12 outline-none transition focus:border-[#B60152]"
+                  className="min-h-[44px] w-full rounded-xl border border-[#F0E3E9] px-4 py-3 pr-12 text-base outline-none transition focus:border-[#B60152]"
                 />
 
                 <button
@@ -726,7 +726,7 @@ if (testOtp) {
                   onClick={() => setShowPassword((current) => !current)}
                   aria-label={showPassword ? "Hide password" : "Show password"}
                   aria-pressed={showPassword}
-                  className="absolute inset-y-0 right-0 flex items-center px-3.5 text-[#737373] transition hover:text-[#B60152] focus:outline-none focus-visible:text-[#B60152]"
+                  className="absolute inset-y-0 right-0 flex min-w-[44px] items-center justify-center px-3.5 text-[#737373] transition hover:text-[#B60152] focus:outline-none focus-visible:text-[#B60152]"
                 >
                   {showPassword ? (
                     <EyeOff className="h-5 w-5" aria-hidden="true" />
@@ -752,7 +752,7 @@ if (testOtp) {
                   value={confirmPassword}
                   onChange={(event) => setConfirmPassword(event.target.value)}
                   placeholder="Repeat password"
-                  className="w-full rounded-xl border border-[#F0E3E9] px-4 py-3 pr-12 outline-none transition focus:border-[#B60152]"
+                  className="min-h-[44px] w-full rounded-xl border border-[#F0E3E9] px-4 py-3 pr-12 text-base outline-none transition focus:border-[#B60152]"
                 />
 
                 <button
@@ -766,7 +766,7 @@ if (testOtp) {
                       : "Show confirm password"
                   }
                   aria-pressed={showConfirmPassword}
-                  className="absolute inset-y-0 right-0 flex items-center px-3.5 text-[#737373] transition hover:text-[#B60152] focus:outline-none focus-visible:text-[#B60152]"
+                  className="absolute inset-y-0 right-0 flex min-w-[44px] items-center justify-center px-3.5 text-[#737373] transition hover:text-[#B60152] focus:outline-none focus-visible:text-[#B60152]"
                 >
                   {showConfirmPassword ? (
                     <EyeOff className="h-5 w-5" aria-hidden="true" />
@@ -801,7 +801,7 @@ if (testOtp) {
                       key={segment}
                       type="button"
                       onClick={() => toggleSegment(segment)}
-                      className={`rounded-full border px-4 py-2.5 text-sm font-semibold transition ${
+                      className={`min-h-[44px] rounded-full border px-4 py-2.5 text-sm font-semibold transition ${
                         selected
                           ? "border-[#B60152] bg-[#B60152] text-white"
                           : "border-[#F0E3E9] bg-white text-[#737373] hover:border-[#B60152]/40"
@@ -831,7 +831,7 @@ if (testOtp) {
 
                 setTermsAccepted(event.target.checked);
               }}
-              className="mt-1 h-4 w-4 shrink-0 cursor-pointer accent-[#B60152]"
+              className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer accent-[#B60152] sm:mt-1 sm:h-4 sm:w-4"
             />
 
             <div className="text-sm leading-6 text-[#737373]">
@@ -862,7 +862,7 @@ if (testOtp) {
               onChange={(event) =>
                 setMarketingEmailsOptIn(event.target.checked)
               }
-              className="mt-1 h-4 w-4 accent-[#B60152]"
+              className="mt-0.5 h-5 w-5 shrink-0 accent-[#B60152] sm:mt-1 sm:h-4 sm:w-4"
             />
 
             <span className="text-sm leading-6 text-[#737373]">
@@ -883,7 +883,7 @@ if (testOtp) {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="mt-8 w-full rounded-xl bg-[#B60152] px-6 py-3.5 font-semibold text-white transition hover:bg-[#C40032] disabled:cursor-not-allowed disabled:opacity-50"
+            className="mt-8 min-h-[44px] w-full rounded-xl bg-[#B60152] px-6 py-3.5 font-semibold text-white transition hover:bg-[#C40032] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {isSubmitting
               ? "Creating account..."

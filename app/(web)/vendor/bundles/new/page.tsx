@@ -41,14 +41,14 @@ export default async function NewVendorBundlePage() {
   });
 
   return (
-    <main className="min-h-[calc(100vh-74px)] bg-[#FFF9FB] px-6 py-12">
+    <main className="min-h-[calc(100vh-74px)] bg-[#FFF9FB] px-4 py-10 sm:px-6 sm:py-12">
       <div className="mx-auto max-w-5xl">
         <div>
           <p className="text-sm font-semibold uppercase tracking-wide text-[#B60152]">
             Vendor
           </p>
 
-          <h1 className="mt-2 text-4xl font-bold text-[#29232A]">
+          <h1 className="mt-2 text-3xl font-bold text-[#29232A] sm:text-4xl">
             Create a Bundle
           </h1>
 

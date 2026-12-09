@@ -84,7 +84,7 @@ export default function AddListingForm() {
   }
 
   const inputClasses =
-    "mt-2 w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-primary focus:ring-2 focus:ring-primary/10";
+    "mt-2 min-h-[44px] w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-base text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-primary focus:ring-2 focus:ring-primary/10";
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
@@ -224,11 +224,11 @@ export default function AddListingForm() {
         </p>
       </div>
 
-      <div className="flex items-center justify-end gap-4 border-t border-border pt-6">
+      <div className="flex flex-col-reverse gap-3 border-t border-border pt-6 sm:flex-row sm:items-center sm:justify-end sm:gap-4">
         <button
           type="button"
           onClick={() => router.push("/vendor/listings")}
-          className="rounded-xl border border-gray-200 px-6 py-3 font-semibold text-gray-700 transition hover:border-pink-light hover:bg-pink-soft"
+          className="min-h-[44px] w-full rounded-xl border border-gray-200 px-6 py-3 font-semibold text-gray-700 transition hover:border-pink-light hover:bg-pink-soft sm:w-auto"
         >
           Cancel
         </button>
@@ -236,7 +236,7 @@ export default function AddListingForm() {
         <button
           type="submit"
           disabled={isSubmitting}
-          className="rounded-xl bg-primary px-6 py-3 font-semibold text-white transition hover:bg-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+          className="min-h-[44px] w-full rounded-xl bg-primary px-6 py-3 font-semibold text-white transition hover:bg-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
         >
           {isSubmitting ? "Saving..." : "Save as Draft"}
         </button>

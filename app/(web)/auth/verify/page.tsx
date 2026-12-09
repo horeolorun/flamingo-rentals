@@ -253,10 +253,10 @@ if (newTestOtp) {
   }
 
   return (
-    <main className="min-h-[calc(100vh-76px)] bg-[#faf9fc] px-6 py-16">
+    <main className="min-h-[calc(100vh-76px)] bg-[#faf9fc] px-4 py-10 sm:px-6 sm:py-16">
       <div className="mx-auto max-w-md">
 
-        <div className="rounded-3xl border border-gray-100 bg-white p-8 shadow-sm">
+        <div className="rounded-3xl border border-gray-100 bg-white p-5 shadow-sm sm:p-8">
 
           <p className="text-sm font-semibold uppercase tracking-wide text-[#4f2a91]">
             Email verification
@@ -274,7 +274,7 @@ if (newTestOtp) {
             <p className="mt-3 text-sm leading-6 text-gray-500">
               Enter the six-digit verification code sent to{" "}
 
-              <span className="font-semibold text-gray-700">
+              <span className="break-all font-semibold text-gray-700">
                 {email}
               </span>
               .
@@ -286,12 +286,12 @@ if (newTestOtp) {
           )}
 
           {testOtp && (
-            <div className="mt-6 rounded-xl border border-purple-200 bg-purple-50 p-5">
+            <div className="mt-6 rounded-xl border border-purple-200 bg-purple-50 p-4 sm:p-5">
               <p className="text-sm font-semibold text-[#4f2a91]">
                 Test verification code
               </p>
 
-              <p className="mt-2 text-3xl font-bold tracking-[0.3em] text-[#4f2a91]">
+              <p className="mt-2 text-2xl font-bold tracking-[0.2em] text-[#4f2a91] sm:text-3xl sm:tracking-[0.3em]">
                 {testOtp}
               </p>
 
@@ -329,7 +329,7 @@ if (newTestOtp) {
                 )
               }
               placeholder="123456"
-              className="mt-2 w-full rounded-xl border border-gray-200 px-4 py-3 text-center text-2xl font-semibold tracking-[0.35em] outline-none focus:border-[#4f2a91]"
+              className="mt-2 min-h-[44px] w-full rounded-xl border border-gray-200 px-4 py-3 text-center text-2xl font-semibold tracking-[0.25em] outline-none focus:border-[#4f2a91] sm:tracking-[0.35em]"
             />
 
             {error && (
@@ -351,7 +351,7 @@ if (newTestOtp) {
                 !emailLoaded ||
                 !email
               }
-              className="mt-6 w-full rounded-xl bg-[#4f2a91] px-6 py-3.5 font-semibold text-white transition hover:bg-[#3e2174] disabled:cursor-not-allowed disabled:opacity-50"
+              className="mt-6 min-h-[44px] w-full rounded-xl bg-[#4f2a91] px-6 py-3.5 font-semibold text-white transition hover:bg-[#3e2174] disabled:cursor-not-allowed disabled:opacity-50"
             >
               {isSubmitting
                 ? "Verifying..."
@@ -369,7 +369,7 @@ if (newTestOtp) {
               !emailLoaded ||
               !email
             }
-            className="mt-5 w-full text-sm font-semibold text-[#4f2a91] disabled:cursor-not-allowed disabled:opacity-50"
+            className="mt-4 min-h-[44px] w-full text-sm font-semibold text-[#4f2a91] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {isResending
               ? "Sending..."

@@ -152,14 +152,14 @@ export default async function CustomerBundlesPage({
     <main className="min-h-screen bg-[#FFF9FB]">
       {/* HERO HEADER */}
       <section className="border-b border-[#F0E3E9] bg-gradient-to-br from-[#FCEBF2] via-white to-[#FFF6F9]">
-        <div className="mx-auto max-w-7xl px-5 py-10 sm:px-6 sm:py-12">
+        <div className="mx-auto max-w-7xl px-4 py-9 sm:px-6 sm:py-12">
           <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.18em] text-[#B60152]">
-            <Sparkles className="h-3.5 w-3.5" />
+            <Sparkles className="h-3.5 w-3.5 shrink-0" />
             Curated event packages
           </p>
 
           <div className="mt-3 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <div>
+            <div className="min-w-0">
               <h1 className="text-3xl font-bold tracking-tight text-[#29232A] sm:text-4xl">
                 Value bundles for every celebration.
               </h1>
@@ -170,7 +170,7 @@ export default async function CustomerBundlesPage({
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3 self-start sm:self-auto">
+            <div className="flex flex-wrap items-center gap-2.5 self-start sm:gap-3 sm:self-auto">
               <p className="text-sm font-medium text-[#737373]">
                 Showing packages in{" "}
                 <span className="font-bold text-[#B60152]">
@@ -181,7 +181,7 @@ export default async function CustomerBundlesPage({
               {selectedState && (
                 <Link
                   href={buildBundlesHref(selectedCategory || undefined, "")}
-                  className="rounded-full border border-[#EAD5DF] bg-white px-3 py-1 text-xs font-semibold text-[#B60152] transition hover:bg-[#FCEBF2]"
+                  className="inline-flex min-h-[44px] items-center rounded-full border border-[#EAD5DF] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#B60152] transition hover:bg-[#FCEBF2] sm:min-h-0 sm:px-3 sm:py-1"
                 >
                   View all locations
                 </Link>
@@ -189,7 +189,7 @@ export default async function CustomerBundlesPage({
 
               <Link
                 href="/customer/vendors"
-                className="inline-flex items-center gap-2 rounded-xl border border-[#EAD5DF] bg-white px-4 py-2.5 text-sm font-semibold text-[#B60152] transition hover:bg-[#FCEBF2]"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[#EAD5DF] bg-white px-4 py-2.5 text-sm font-semibold text-[#B60152] transition hover:bg-[#FCEBF2]"
               >
                 Browse individual vendors →
               </Link>
@@ -199,12 +199,12 @@ export default async function CustomerBundlesPage({
       </section>
 
       {/* FILTER BAR & PACKAGES GRID */}
-      <div className="mx-auto max-w-7xl px-5 py-8 sm:px-6 sm:py-10">
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10">
         <div className="mb-8 flex flex-col gap-4 rounded-2xl border border-[#F0E3E9] bg-white p-3.5 shadow-sm lg:flex-row lg:items-center lg:justify-between">
           <div className="flex flex-wrap items-center gap-2">
             <Link
               href={buildBundlesHref(undefined)}
-              className={`rounded-xl px-4 py-2 text-xs font-semibold transition ${
+              className={`inline-flex min-h-[44px] items-center rounded-xl px-4 py-2 text-xs font-semibold transition sm:min-h-0 ${
                 !selectedCategory
                   ? "bg-[#B60152] text-white shadow-sm"
                   : "border border-[#F0E3E9] bg-white text-[#737373] hover:border-[#B60152]/30 hover:text-[#29232A]"
@@ -217,7 +217,7 @@ export default async function CustomerBundlesPage({
               <Link
                 key={category}
                 href={buildBundlesHref(category)}
-                className={`rounded-xl px-4 py-2 text-xs font-semibold transition ${
+                className={`inline-flex min-h-[44px] items-center rounded-xl px-4 py-2 text-xs font-semibold transition sm:min-h-0 ${
                   selectedCategory === category
                     ? "bg-[#B60152] text-white shadow-sm"
                     : "border border-[#F0E3E9] bg-white text-[#737373] hover:border-[#B60152]/30 hover:text-[#29232A]"
@@ -275,11 +275,11 @@ export default async function CustomerBundlesPage({
               return (
                 <article
                   key={bundle.id}
-                  className="flex flex-col justify-between rounded-3xl border border-[#F0E3E9] bg-white p-6 shadow-sm transition hover:border-[#F8DCE8] hover:shadow-md"
+                  className="flex min-w-0 flex-col justify-between rounded-3xl border border-[#F0E3E9] bg-white p-5 shadow-sm transition hover:border-[#F8DCE8] hover:shadow-md sm:p-6"
                 >
-                  <div>
+                  <div className="min-w-0">
                     {/* VENDOR ROW */}
-                    <div className="flex items-center justify-between gap-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2.5">
                       <Link
                         href={`/customer/vendors/${bundle.vendorProfile.id}`}
                         className="group flex min-w-0 items-center gap-3"
@@ -409,7 +409,7 @@ export default async function CustomerBundlesPage({
             </p>
             <Link
               href="/customer/bundles?state="
-              className="mt-6 inline-flex rounded-xl bg-[#B60152] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#C40032]"
+              className="mt-6 inline-flex min-h-[44px] items-center rounded-xl bg-[#B60152] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#C40032]"
             >
               Show all packages &amp; locations
             </Link>

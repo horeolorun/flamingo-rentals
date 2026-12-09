@@ -155,33 +155,33 @@ export default async function Home() {
 
         <div className="pointer-events-none absolute -right-32 bottom-0 h-96 w-96 rounded-full bg-[#F8DCE8]/50 blur-3xl" />
 
-        <div className="relative mx-auto grid w-full max-w-7xl items-center gap-10 px-6 py-16 md:px-8 md:py-20 lg:grid-cols-[1.1fr_0.9fr] lg:gap-12 lg:px-10">
+        <div className="relative mx-auto grid w-full max-w-7xl items-center gap-10 px-4 py-12 sm:px-6 sm:py-16 md:px-8 md:py-20 lg:grid-cols-[1.1fr_0.9fr] lg:gap-12 lg:px-10">
           {/* LEFT SIDE */}
-          <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#B60152]/10 bg-white/80 px-4 py-2 text-sm font-semibold text-[#B60152] shadow-sm backdrop-blur">
-              <span className="h-2 w-2 rounded-full bg-green-500" />
-              Plan better events with trusted vendors
+          <div className="min-w-0">
+            <div className="inline-flex max-w-full items-center gap-2 rounded-full border border-[#B60152]/10 bg-white/80 px-3.5 py-2 text-xs font-semibold text-[#B60152] shadow-sm backdrop-blur sm:px-4 sm:text-sm">
+              <span className="h-2 w-2 shrink-0 rounded-full bg-green-500" />
+              <span>Plan better events with trusted vendors</span>
             </div>
 
-            <h1 className="mt-7 max-w-2xl text-5xl font-bold leading-[1.02] tracking-tight text-gray-950 md:text-6xl lg:text-[64px]">
+            <h1 className="mt-6 max-w-2xl text-3xl font-bold leading-[1.08] tracking-tight text-gray-950 sm:mt-7 sm:text-5xl sm:leading-[1.02] md:text-6xl lg:text-[64px]">
               Everything your event needs,
               <span className="block text-[#B60152]">
                 all in one place.
               </span>
             </h1>
 
-            <p className="mt-6 max-w-2xl text-lg leading-8 text-gray-600">
+            <p className="mt-5 max-w-2xl text-base leading-7 text-gray-600 sm:mt-6 sm:text-lg sm:leading-8">
               Discover trusted event vendors, compare services and
               build your perfect event from one simple marketplace.
             </p>
 
             {/* SEARCH */}
-            <div className="mt-8 max-w-2xl rounded-3xl border border-white/70 bg-white p-3 shadow-xl shadow-[#B60152]/5">
+            <div className="mt-7 max-w-2xl rounded-2xl border border-white/70 bg-white p-2 shadow-xl shadow-[#B60152]/5 sm:mt-8 sm:rounded-3xl sm:p-3">
               <SearchBar />
             </div>
 
             {/* TRUST POINTS */}
-            <div className="mt-6 flex flex-wrap gap-x-7 gap-y-3 text-sm text-gray-500">
+            <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2.5 text-sm text-gray-500 sm:gap-x-7 sm:gap-y-3">
               <span className="flex items-center gap-2">
                 <span className="text-green-600">✓</span>
                 Verified vendors
@@ -261,7 +261,7 @@ export default async function Home() {
       {/* ====================================== */}
       <section
         id="explore"
-        className="scroll-mt-28 mx-auto max-w-7xl px-6 py-20"
+        className="scroll-mt-28 mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20"
       >
         <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
           <div>
@@ -323,7 +323,7 @@ export default async function Home() {
         id="featured-vendors"
         className="border-y border-gray-100 bg-white"
       >
-        <div className="mx-auto max-w-7xl px-6 py-20">
+        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20">
           <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
             <div>
               <p className="text-sm font-semibold uppercase tracking-wide text-[#B60152]">
@@ -381,7 +381,7 @@ export default async function Home() {
       {/* FEATURED PACKAGES */}
       {/* ====================================== */}
       {sampleBundles.length > 0 && (
-        <section className="mx-auto max-w-7xl px-6 pt-20 pb-4">
+        <section className="mx-auto max-w-7xl px-4 pt-14 pb-4 sm:px-6 sm:pt-20">
           <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
             <div>
               <p className="text-sm font-semibold uppercase tracking-wide text-[#B60152]">
@@ -423,15 +423,17 @@ export default async function Home() {
                   href={`/customer/vendors/${bundle.vendorProfile.id}`}
                   className="group flex flex-col justify-between rounded-3xl border border-[#EAC6D5] bg-white p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-[#B60152]/40 hover:shadow-lg hover:shadow-[#B60152]/5"
                 >
-                  <div>
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#FCEBF2] px-3 py-1 text-xs font-semibold text-[#B60152]">
-                        <Package className="h-3.5 w-3.5" />
-                        {bundle.vendorProfile.businessName || "Package"}
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="inline-flex max-w-full items-center gap-1.5 rounded-lg bg-[#FCEBF2] px-3 py-1 text-xs font-semibold text-[#B60152]">
+                        <Package className="h-3.5 w-3.5 shrink-0" />
+                        <span className="truncate">
+                          {bundle.vendorProfile.businessName || "Package"}
+                        </span>
                       </span>
 
                       {savingsKobo > 0 && (
-                        <span className="inline-flex items-center gap-1 rounded-lg bg-green-50 px-2.5 py-1 text-xs font-bold text-green-700">
+                        <span className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-green-50 px-2.5 py-1 text-xs font-bold text-green-700">
                           <Tag className="h-3 w-3" />
                           Save {formatNaira(savingsKobo)}
                         </span>
@@ -491,7 +493,7 @@ export default async function Home() {
       {/* ====================================== */}
       <section
         id="how-it-works"
-        className="scroll-mt-28 mx-auto max-w-7xl px-6 py-20"
+        className="scroll-mt-28 mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20"
       >
         <div className="mx-auto max-w-2xl text-center">
           <p className="text-sm font-semibold uppercase tracking-wide text-[#B60152]">
@@ -562,8 +564,8 @@ export default async function Home() {
       {/* ====================================== */}
       {/* VENDOR CTA */}
       {/* ====================================== */}
-      <section className="mx-auto max-w-7xl px-6 pb-20">
-        <div className="relative min-h-[420px] overflow-hidden rounded-[32px]">
+      <section className="mx-auto max-w-7xl px-4 pb-14 sm:px-6 sm:pb-20">
+        <div className="relative min-h-[360px] overflow-hidden rounded-3xl sm:min-h-[420px] sm:rounded-[32px]">
           {/* BACKGROUND IMAGE */}
           <Image
             src="/home/vendor-cta.jpg"
@@ -577,7 +579,7 @@ export default async function Home() {
          <div className="absolute inset-0 bg-gradient-to-r from-[#29232A]/90 via-[#29232A]/75 to-[#B60152]/30" />
 
           {/* CONTENT */}
-          <div className="relative flex min-h-[420px] items-center px-8 py-12 md:px-14">
+          <div className="relative flex min-h-[360px] items-center px-5 py-10 sm:min-h-[420px] sm:px-8 sm:py-12 md:px-14">
             <div className="max-w-2xl text-white">
               <p className="text-sm font-semibold uppercase tracking-wide text-[#F8DCE8]">
                 For event businesses
@@ -587,7 +589,7 @@ export default async function Home() {
                 Grow your business with Flamingo
               </h2>
 
-              <p className="mt-5 max-w-xl text-base leading-7 text-white/85 md:text-lg">
+              <p className="mt-4 max-w-xl text-base leading-7 text-white/85 sm:mt-5 md:text-lg">
                 Create listings, build packages, receive booking
                 requests and connect with customers looking for
                 exactly what you provide.
@@ -595,7 +597,7 @@ export default async function Home() {
 
               <Link
                 href="/auth/signup"
-                className="mt-8 inline-flex rounded-xl bg-white px-6 py-3.5 font-semibold text-[#B60152] shadow-sm transition hover:-translate-y-0.5 hover:bg-[#FFF6F9] hover:text-[#C40032]"
+                className="mt-7 inline-flex min-h-[44px] items-center rounded-xl bg-white px-6 py-3.5 font-semibold text-[#B60152] shadow-sm transition hover:-translate-y-0.5 hover:bg-[#FFF6F9] hover:text-[#C40032] sm:mt-8"
               >
                 Become a vendor
               </Link>

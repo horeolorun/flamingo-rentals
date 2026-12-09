@@ -74,7 +74,7 @@ export default async function VendorListingsPage() {
 
   if (!user.vendorProfile) {
     return (
-      <main className="min-h-screen bg-[#FFF9FB] px-6 py-16">
+      <main className="min-h-screen bg-[#FFF9FB] px-4 py-12 sm:px-6 sm:py-16">
         <div className="mx-auto max-w-6xl">
           <h1 className="text-3xl font-bold text-[#29232A]">
             Vendor profile not found
@@ -105,7 +105,7 @@ export default async function VendorListingsPage() {
   ).length;
 
   return (
-    <main className="min-h-[calc(100vh-74px)] bg-[#FFF9FB] px-6 py-12">
+    <main className="min-h-[calc(100vh-74px)] bg-[#FFF9FB] px-4 py-10 sm:px-6 sm:py-12">
       <div className="mx-auto max-w-7xl">
 
         {/* PAGE HEADER */}
@@ -115,7 +115,7 @@ export default async function VendorListingsPage() {
               Vendor
             </p>
 
-            <h1 className="mt-2 text-4xl font-bold text-[#29232A]">
+            <h1 className="mt-2 text-3xl font-bold text-[#29232A] sm:text-4xl">
               My Listings
             </h1>
 
@@ -128,14 +128,14 @@ export default async function VendorListingsPage() {
           <div className="flex flex-wrap gap-3">
   <Link
     href="/vendor/bundles/new"
-    className="inline-flex items-center justify-center rounded-xl border border-[#EAC6D5] bg-white px-6 py-3 font-semibold text-[#B60152] transition hover:bg-[#FFF9FB]"
+    className="inline-flex min-h-[44px] w-full items-center justify-center rounded-xl border border-[#EAC6D5] bg-white px-6 py-3 font-semibold text-[#B60152] transition hover:bg-[#FFF9FB] sm:w-auto"
   >
     + Create Bundle
   </Link>
 
   <Link
     href="/vendor/listings/new"
-    className="inline-flex items-center justify-center rounded-xl bg-[#B60152] px-6 py-3 font-semibold text-white shadow-sm transition hover:bg-[#C40032]"
+    className="inline-flex min-h-[44px] w-full items-center justify-center rounded-xl bg-[#B60152] px-6 py-3 font-semibold text-white shadow-sm transition hover:bg-[#C40032] sm:w-auto"
   >
     + Add Listing
   </Link>
@@ -203,7 +203,7 @@ export default async function VendorListingsPage() {
 
             <Link
               href="/vendor/listings/new"
-              className="mt-6 inline-flex rounded-xl bg-[#B60152] px-6 py-3 font-semibold text-white transition hover:bg-[#C40032]"
+              className="mt-6 inline-flex min-h-[44px] items-center justify-center rounded-xl bg-[#B60152] px-6 py-3 font-semibold text-white transition hover:bg-[#C40032]"
             >
               Create first listing
             </Link>
@@ -216,16 +216,16 @@ export default async function VendorListingsPage() {
             {listings.map((listing) => (
               <div
                 key={listing.id}
-                className="rounded-3xl border border-[#F0E3E9] bg-white p-6 shadow-sm transition hover:border-[#F8DCE8] hover:shadow-md"
+                className="min-w-0 rounded-3xl border border-[#F0E3E9] bg-white p-5 shadow-sm transition hover:border-[#F8DCE8] hover:shadow-md sm:p-6"
               >
                 {/* TITLE AND STATUS */}
                 <div className="flex items-start justify-between gap-4">
-                  <div>
+                  <div className="min-w-0">
                     <p className="text-sm font-medium text-[#B60152]">
                       {listing.category}
                     </p>
 
-                    <h2 className="mt-2 text-xl font-bold text-[#29232A]">
+                    <h2 className="mt-2 break-words text-xl font-bold text-[#29232A]">
                       {listing.title}
                     </h2>
                   </div>
@@ -296,7 +296,7 @@ export default async function VendorListingsPage() {
 
                       <button
                         type="submit"
-                        className="w-full rounded-xl bg-[#B60152] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#C40032]"
+                        className="min-h-[44px] w-full rounded-xl bg-[#B60152] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#C40032]"
                       >
                         Publish Listing
                       </button>
@@ -305,7 +305,7 @@ export default async function VendorListingsPage() {
                     <button
                       type="button"
                       disabled
-                      className="w-full cursor-not-allowed rounded-xl bg-gray-200 px-5 py-3 text-sm font-semibold text-gray-500"
+                      className="min-h-[44px] w-full cursor-not-allowed rounded-xl bg-gray-200 px-5 py-3 text-sm font-semibold text-gray-500"
                     >
                       Verification required
                     </button>
@@ -313,7 +313,7 @@ export default async function VendorListingsPage() {
                     <button
                       type="button"
                       disabled
-                      className="w-full cursor-not-allowed rounded-xl bg-gray-200 px-5 py-3 text-sm font-semibold text-gray-500"
+                      className="min-h-[44px] w-full cursor-not-allowed rounded-xl bg-gray-200 px-5 py-3 text-sm font-semibold text-gray-500"
                     >
                       Mark listing available first
                     </button>

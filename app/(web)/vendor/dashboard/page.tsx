@@ -47,11 +47,11 @@ export default async function VendorDashboardPage() {
   const payoutStatus = profile?.payoutStatus ?? "NOT_STARTED";
 
   return (
-    <main className="min-h-[calc(100vh-72px)] bg-[#FFF9FB] px-5 py-10 sm:px-6 lg:py-12">
+    <main className="min-h-[calc(100vh-72px)] bg-[#FFF9FB] px-4 py-8 sm:px-6 lg:py-12">
       <div className="mx-auto max-w-7xl">
 
         {/* WELCOME */}
-        <section className="relative overflow-hidden rounded-3xl border border-[#F0E3E9] bg-white px-6 py-9 shadow-sm sm:px-8 md:py-11">
+        <section className="relative overflow-hidden rounded-3xl border border-[#F0E3E9] bg-white px-5 py-7 shadow-sm sm:px-8 md:py-11">
           <div className="absolute inset-y-0 left-0 w-1.5 bg-[#B60152]" />
 
           <div className="relative">
@@ -59,7 +59,7 @@ export default async function VendorDashboardPage() {
               Vendor Dashboard
             </p>
 
-            <h1 className="mt-3 text-3xl font-bold tracking-tight text-[#29232A] md:text-4xl">
+            <h1 className="mt-3 break-words text-3xl font-bold tracking-tight text-[#29232A] md:text-4xl">
               Welcome, {user.fullName}
             </h1>
 
@@ -70,14 +70,14 @@ export default async function VendorDashboardPage() {
             <div className="mt-7 flex flex-wrap gap-3">
               <Link
                 href="/vendor/listings"
-                className="rounded-xl bg-[#B60152] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#970143]"
+                className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-[#B60152] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#970143]"
               >
                 View Listings
               </Link>
 
               <Link
                 href="/vendor/listings/new"
-                className="rounded-xl border border-[#B60152] bg-white px-5 py-3 text-sm font-semibold text-[#B60152] transition hover:bg-[#FFF1F6]"
+                className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-[#B60152] bg-white px-5 py-3 text-sm font-semibold text-[#B60152] transition hover:bg-[#FFF1F6]"
               >
                 + Add Listing
               </Link>
@@ -87,7 +87,7 @@ export default async function VendorDashboardPage() {
 
         {/* OVERVIEW */}
         <section className="mt-10">
-          <div className="flex items-end justify-between gap-4">
+          <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="text-sm font-bold uppercase tracking-[0.15em] text-[#B60152]">
                 Overview
@@ -100,7 +100,7 @@ export default async function VendorDashboardPage() {
 
             <Link
               href="/vendor/profile"
-              className="text-sm font-semibold text-[#B60152] transition hover:underline"
+              className="inline-flex min-h-[44px] items-center text-sm font-semibold text-[#B60152] transition hover:underline sm:min-h-0"
             >
               View profile
             </Link>
@@ -109,7 +109,7 @@ export default async function VendorDashboardPage() {
           <div className="mt-5 grid gap-5 md:grid-cols-3">
 
             {/* BUSINESS */}
-            <div className="rounded-3xl border border-[#F0E3E9] bg-white p-6 shadow-sm transition hover:shadow-md">
+            <div className="min-w-0 rounded-3xl border border-[#F0E3E9] bg-white p-6 shadow-sm transition hover:shadow-md">
               <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#FFF1F6] text-xl text-[#B60152]">
                 🏪
               </div>
@@ -118,14 +118,14 @@ export default async function VendorDashboardPage() {
                 Business
               </p>
 
-              <p className="mt-2 text-lg font-bold text-[#29232A]">
+              <p className="mt-2 break-words text-lg font-bold text-[#29232A]">
                 {profile?.businessName || "Business profile incomplete"}
               </p>
 
               {!businessComplete && (
                 <Link
                   href="/vendor/onboarding/business"
-                  className="mt-4 inline-block text-sm font-semibold text-[#B60152] transition hover:underline"
+                  className="mt-4 inline-flex min-h-[44px] items-center text-sm font-semibold text-[#B60152] transition hover:underline sm:min-h-0"
                 >
                   Complete profile →
                 </Link>
@@ -133,7 +133,7 @@ export default async function VendorDashboardPage() {
             </div>
 
             {/* KYC */}
-            <div className="rounded-3xl border border-[#F0E3E9] bg-white p-6 shadow-sm transition hover:shadow-md">
+            <div className="min-w-0 rounded-3xl border border-[#F0E3E9] bg-white p-6 shadow-sm transition hover:shadow-md">
               <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#FFF1F6] text-xl font-bold text-[#B60152]">
                 ✓
               </div>
@@ -155,7 +155,7 @@ export default async function VendorDashboardPage() {
               {kycStatus === "NOT_STARTED" && businessComplete && (
                 <Link
                   href="/vendor/onboarding"
-                  className="mt-4 inline-block text-sm font-semibold text-[#B60152] transition hover:underline"
+                  className="mt-4 inline-flex min-h-[44px] items-center text-sm font-semibold text-[#B60152] transition hover:underline sm:min-h-0"
                 >
                   Complete setup →
                 </Link>
@@ -163,7 +163,7 @@ export default async function VendorDashboardPage() {
             </div>
 
             {/* PAYOUT */}
-            <div className="rounded-3xl border border-[#F0E3E9] bg-white p-6 shadow-sm transition hover:shadow-md">
+            <div className="min-w-0 rounded-3xl border border-[#F0E3E9] bg-white p-6 shadow-sm transition hover:shadow-md">
               <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#FFF1F6] text-xl font-bold text-[#B60152]">
                 ₦
               </div>
@@ -185,7 +185,7 @@ export default async function VendorDashboardPage() {
               {payoutStatus === "NOT_STARTED" && (
                 <Link
                   href="/vendor/onboarding"
-                  className="mt-4 inline-block text-sm font-semibold text-[#B60152] transition hover:underline"
+                  className="mt-4 inline-flex min-h-[44px] items-center text-sm font-semibold text-[#B60152] transition hover:underline sm:min-h-0"
                 >
                   Complete setup →
                 </Link>
@@ -234,7 +234,7 @@ export default async function VendorDashboardPage() {
 
             <Link
               href="/vendor/listings"
-              className="group rounded-2xl border border-[#F0E3E9] bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-[#B60152]/30 hover:shadow-md"
+              className="group min-w-0 rounded-2xl border border-[#F0E3E9] bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-[#B60152]/30 hover:shadow-md"
             >
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FFF1F6] text-lg text-[#B60152]">
                 ▦
@@ -251,7 +251,7 @@ export default async function VendorDashboardPage() {
 
             <Link
               href="/vendor/bookings"
-              className="group rounded-2xl border border-[#F0E3E9] bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-[#B60152]/30 hover:shadow-md"
+              className="group min-w-0 rounded-2xl border border-[#F0E3E9] bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-[#B60152]/30 hover:shadow-md"
             >
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FFF1F6] text-lg text-[#B60152]">
                 ◫
@@ -268,7 +268,7 @@ export default async function VendorDashboardPage() {
 
             <Link
               href="/vendor/messages"
-              className="group rounded-2xl border border-[#F0E3E9] bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-[#B60152]/30 hover:shadow-md"
+              className="group min-w-0 rounded-2xl border border-[#F0E3E9] bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-[#B60152]/30 hover:shadow-md"
             >
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FFF1F6] text-lg text-[#B60152]">
                 ✉
@@ -285,7 +285,7 @@ export default async function VendorDashboardPage() {
 
             <Link
               href="/vendor/analytics"
-              className="group rounded-2xl border border-[#F0E3E9] bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-[#B60152]/30 hover:shadow-md"
+              className="group min-w-0 rounded-2xl border border-[#F0E3E9] bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-[#B60152]/30 hover:shadow-md"
             >
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FFF1F6] text-lg text-[#B60152]">
                 ↗

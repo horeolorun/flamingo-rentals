@@ -36,7 +36,7 @@ export default async function VendorAnalyticsPage() {
   ];
 
   return (
-    <main className="min-h-[calc(100vh-73px)] bg-[#FFF9FB] px-5 py-12 sm:px-6 lg:py-16">
+    <main className="min-h-[calc(100vh-73px)] bg-[#FFF9FB] px-4 py-10 sm:px-6 lg:py-16">
       <div className="mx-auto max-w-6xl">
         <div className="mb-10">
           <p className="text-sm font-bold uppercase tracking-[0.15em] text-[#B60152]">

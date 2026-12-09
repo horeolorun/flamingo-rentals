@@ -110,14 +110,14 @@ export default function ResetPasswordPage() {
   }
 
   return (
-    <main className="min-h-[calc(100vh-76px)] bg-[#faf9fc] px-6 py-16">
+    <main className="min-h-[calc(100vh-76px)] bg-[#faf9fc] px-4 py-10 sm:px-6 sm:py-16">
       <div className="mx-auto max-w-md">
         <div className="text-center">
           <p className="text-sm font-semibold uppercase tracking-wide text-[#4f2a91]">
             Password reset
           </p>
 
-          <h1 className="mt-3 text-4xl font-bold text-gray-900">
+          <h1 className="mt-3 text-3xl font-bold text-gray-900 sm:text-4xl">
             Choose a new password
           </h1>
 
@@ -128,7 +128,7 @@ export default function ResetPasswordPage() {
           ) : email ? (
             <p className="mt-3 text-gray-500">
               Enter the code generated for{" "}
-              <span className="font-semibold text-gray-700">
+              <span className="break-all font-semibold text-gray-700">
                 {email}
               </span>.
             </p>
@@ -142,15 +142,15 @@ export default function ResetPasswordPage() {
 
         <form
           onSubmit={handleSubmit}
-          className="mt-10 rounded-3xl border border-gray-100 bg-white p-8 shadow-sm"
+          className="mt-8 rounded-3xl border border-gray-100 bg-white p-5 shadow-sm sm:mt-10 sm:p-8"
         >
           {testOtp && (
-            <div className="mb-6 rounded-xl border border-purple-200 bg-purple-50 p-5">
+            <div className="mb-6 rounded-xl border border-purple-200 bg-purple-50 p-4 sm:p-5">
               <p className="text-sm font-semibold text-[#4f2a91]">
                 Password reset verification code
               </p>
 
-              <p className="mt-2 text-3xl font-bold tracking-[0.3em] text-[#4f2a91]">
+              <p className="mt-2 text-2xl font-bold tracking-[0.2em] text-[#4f2a91] sm:text-3xl sm:tracking-[0.3em]">
                 {testOtp}
               </p>
 
@@ -178,7 +178,7 @@ export default function ResetPasswordPage() {
                 setCode(event.target.value)
               }
               placeholder="123456"
-              className="mt-2 w-full rounded-xl border border-gray-200 px-4 py-3 text-center text-xl font-semibold tracking-[0.3em] outline-none focus:border-[#4f2a91]"
+              className="mt-2 min-h-[44px] w-full rounded-xl border border-gray-200 px-4 py-3 text-center text-xl font-semibold tracking-[0.25em] outline-none focus:border-[#4f2a91] sm:tracking-[0.3em]"
             />
           </div>
 
@@ -199,7 +199,7 @@ export default function ResetPasswordPage() {
                 setPassword(event.target.value)
               }
               placeholder="At least 8 characters"
-              className="mt-2 w-full rounded-xl border border-gray-200 px-4 py-3 outline-none focus:border-[#4f2a91]"
+              className="mt-2 min-h-[44px] w-full rounded-xl border border-gray-200 px-4 py-3 text-base outline-none focus:border-[#4f2a91]"
             />
           </div>
 
@@ -220,7 +220,7 @@ export default function ResetPasswordPage() {
                 setConfirmPassword(event.target.value)
               }
               placeholder="Repeat your password"
-              className="mt-2 w-full rounded-xl border border-gray-200 px-4 py-3 outline-none focus:border-[#4f2a91]"
+              className="mt-2 min-h-[44px] w-full rounded-xl border border-gray-200 px-4 py-3 text-base outline-none focus:border-[#4f2a91]"
             />
           </div>
 
@@ -237,7 +237,7 @@ export default function ResetPasswordPage() {
               !emailLoaded ||
               !email
             }
-            className="mt-8 w-full rounded-xl bg-[#4f2a91] px-6 py-3.5 font-semibold text-white transition hover:bg-[#3e2174] disabled:cursor-not-allowed disabled:opacity-50"
+            className="mt-8 min-h-[44px] w-full rounded-xl bg-[#4f2a91] px-6 py-3.5 font-semibold text-white transition hover:bg-[#3e2174] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {isSubmitting
               ? "Changing password..."

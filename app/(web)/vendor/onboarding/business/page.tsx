@@ -21,21 +21,21 @@ export default async function VendorBusinessOnboardingPage() {
   }
 
   return (
-    <main className="min-h-[calc(100vh-72px)] bg-[#FFF9FB] px-6 py-12">
+    <main className="min-h-[calc(100vh-72px)] bg-[#FFF9FB] px-4 py-10 sm:px-6 sm:py-12">
       <div className="mx-auto max-w-3xl">
 
         <Link
           href="/vendor/onboarding"
-          className="text-sm font-semibold text-[#B60152] transition hover:text-[#C40032]"
+          className="inline-flex min-h-[44px] items-center text-sm font-semibold text-[#B60152] transition hover:text-[#C40032] sm:min-h-0"
         >
           ← Back to setup
         </Link>
 
-        <p className="mt-8 text-sm font-semibold uppercase tracking-wide text-[#B60152]">
+        <p className="mt-6 text-sm font-semibold uppercase tracking-wide text-[#B60152] sm:mt-8">
           Step 1 of 3
         </p>
 
-        <h1 className="mt-2 text-4xl font-bold text-[#29232A]">
+        <h1 className="mt-2 text-3xl font-bold text-[#29232A] sm:text-4xl">
           Business Profile
         </h1>
 
@@ -43,7 +43,7 @@ export default async function VendorBusinessOnboardingPage() {
           Tell us how your business should appear to customers on Flamingo.
         </p>
 
-        <div className="mt-10 rounded-3xl border border-[#F0E3E9] bg-white p-8 shadow-sm">
+        <div className="mt-8 rounded-3xl border border-[#F0E3E9] bg-white p-5 shadow-sm sm:mt-10 sm:p-8">
           <BusinessProfileForm
             initialBusinessName={
               user.vendorProfile.businessName ?? ""
