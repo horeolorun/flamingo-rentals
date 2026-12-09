@@ -1,62 +1,146 @@
 import { NextResponse } from "next/server";
 
+import {
+  getStateFilterVariants,
+  normalizeNigerianState,
+} from "@/app/data/nigerianStates";
 import { db, ensureSampleVendors } from "@/app/lib/db";
 
 export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 
-export async function GET() {
+export async function GET(request: Request) {
   try {
     await ensureSampleVendors();
 
-    const vendorProfiles =
-      await db.vendorProfile.findMany({
-        include: {
-          user: true,
+    const { searchParams } = new URL(request.url);
+    const rawState = String(searchParams.get("state") ?? "").trim();
+    const selectedState = normalizeNigerianState(rawState);
+    const selectedCity = String(searchParams.get("city") ?? "").trim();
+    const segment = String(searchParams.get("segment") ?? "").trim();
+    const search = String(searchParams.get("q") ?? "").trim();
 
-          listings: {
-            where: {
-              isAvailable: true,
-            },
+    const stateVariants = getStateFilterVariants(selectedState);
 
-            orderBy: {
-              createdAt: "desc",
+    const andConditions = [
+      ...(stateVariants.length > 0
+        ? [
+            {
+              OR: stateVariants.map((variant) => ({
+                state: {
+                  equals: variant,
+                  mode: "insensitive" as const,
+                },
+              })),
             },
+          ]
+        : []),
+      ...(selectedCity
+        ? [
+            {
+              city: {
+                equals: selectedCity,
+                mode: "insensitive" as const,
+              },
+            },
+          ]
+        : []),
+      ...(search
+        ? [
+            {
+              OR: [
+                {
+                  businessName: {
+                    contains: search,
+                    mode: "insensitive" as const,
+                  },
+                },
+                {
+                  user: {
+                    fullName: {
+                      contains: search,
+                      mode: "insensitive" as const,
+                    },
+                  },
+                },
+                {
+                  listings: {
+                    some: {
+                      status: "ACTIVE" as const,
+                      isAvailable: true,
+                      OR: [
+                        {
+                          title: {
+                            contains: search,
+                            mode: "insensitive" as const,
+                          },
+                        },
+                        {
+                          category: {
+                            contains: search,
+                            mode: "insensitive" as const,
+                          },
+                        },
+                      ],
+                    },
+                  },
+                },
+              ],
+            },
+          ]
+        : []),
+    ];
+
+    const vendorProfiles = await db.vendorProfile.findMany({
+      where: {
+        user: {
+          role: "VENDOR",
+          status: "ACTIVE",
+        },
+        ...(segment
+          ? {
+              segments: {
+                has: segment,
+              },
+            }
+          : {}),
+        ...(andConditions.length > 0 ? { AND: andConditions } : {}),
+      },
+
+      include: {
+        user: true,
+
+        listings: {
+          where: {
+            isAvailable: true,
+          },
+
+          orderBy: {
+            createdAt: "desc",
           },
         },
+      },
 
-        orderBy: {
-          createdAt: "desc",
-        },
-      });
+      orderBy: {
+        createdAt: "desc",
+      },
+    });
 
-    const vendors = vendorProfiles
-      .filter(
-        (profile) =>
-          profile.user.role === "VENDOR" &&
-          profile.user.status === "ACTIVE"
-      )
-      .map((profile) => ({
-        id: profile.id,
-
-        // For now the database ID acts as the slug.
-        // Later we can add friendly URLs.
-        slug: profile.id,
-
-        businessName:
-          profile.businessName?.trim() ||
-          `${profile.user.fullName}'s Business`,
-
-        segments: profile.segments,
-
-        verified:
-          profile.kycStatus === "VERIFIED",
-
-        listingCount:
-          profile.listings.length,
-
-        imageUrl:
-          profile.logoUrl || "/home/hero-venue.jpg",
-      }));
+    const vendors = vendorProfiles.map((profile) => ({
+      id: profile.id,
+      slug: profile.id,
+      businessName:
+        profile.businessName?.trim() || `${profile.user.fullName}'s Business`,
+      segments: profile.segments,
+      state: normalizeNigerianState(profile.state) || profile.state,
+      city: profile.city,
+      country: profile.country,
+      averageRating: profile.averageRating,
+      reviewCount: profile.reviewCount,
+      verified: profile.kycStatus === "VERIFIED",
+      listingCount: profile.listings.length,
+      imageUrl: profile.logoUrl || "/home/hero-venue.jpg",
+    }));
 
     return NextResponse.json({
       data: vendors,
@@ -66,15 +150,11 @@ export async function GET() {
       },
     });
   } catch (error) {
-    console.error(
-      "Customer vendors API error:",
-      error
-    );
+    console.error("Customer vendors API error:", error);
 
     return NextResponse.json(
       {
-        message:
-          "Could not load vendors.",
+        message: "Could not load vendors.",
       },
       {
         status: 500,

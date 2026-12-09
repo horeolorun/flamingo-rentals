@@ -121,15 +121,16 @@ function createSeededStore(): InMemoryStore {
 
 function syncSeededStore(store: InMemoryStore) {
   const baseTime = Date.now();
-  const existingUserIds = new Set(store.users.map((u) => u.id));
-  const existingProfileIds = new Set(store.vendorProfiles.map((p) => p.id));
-  const existingListingIds = new Set(store.listings.map((l) => l.id));
+  const existingUsersById = new Map(store.users.map((u) => [u.id, u]));
+  const existingProfilesById = new Map(store.vendorProfiles.map((p) => [p.id, p]));
+  const existingListingsById = new Map(store.listings.map((l) => [l.id, l]));
 
   SAMPLE_VENDORS.forEach((entry, vendorIndex) => {
     const timestamp = new Date(baseTime - vendorIndex * 60_000);
+    const existingUser = existingUsersById.get(entry.user.id);
 
-    if (!existingUserIds.has(entry.user.id)) {
-      store.users.push({
+    if (!existingUser) {
+      const createdUser = {
         ...entry.user,
         passwordHash: null,
         marketingEmailsOptIn: false,
@@ -142,11 +143,17 @@ function syncSeededStore(store: InMemoryStore) {
         depositWalletId: null,
         createdAt: timestamp,
         updatedAt: timestamp,
-      });
+      };
+      store.users.push(createdUser);
+      existingUsersById.set(entry.user.id, createdUser);
+    } else {
+      existingUser.state = entry.user.state;
+      existingUser.city = entry.user.city;
     }
 
-    if (!existingProfileIds.has(entry.profile.id)) {
-      store.vendorProfiles.push({
+    const existingProfile = existingProfilesById.get(entry.profile.id);
+    if (!existingProfile) {
+      const createdProfile = {
         ...entry.profile,
         userId: entry.user.id,
         kycStatus: "VERIFIED",
@@ -155,32 +162,54 @@ function syncSeededStore(store: InMemoryStore) {
         pendingWalletId: null,
         createdAt: timestamp,
         updatedAt: timestamp,
-      });
+      };
+      store.vendorProfiles.push(createdProfile);
+      existingProfilesById.set(entry.profile.id, createdProfile);
+    } else {
+      existingProfile.state = entry.profile.state;
+      existingProfile.city = entry.profile.city;
+      existingProfile.segments = entry.profile.segments;
+      existingProfile.logoUrl = entry.profile.logoUrl;
+      existingProfile.isFeatured = entry.profile.isFeatured;
     }
 
     entry.listings.forEach((listing, listingIndex) => {
-      if (!existingListingIds.has(listing.id)) {
+      const existingListing = existingListingsById.get(listing.id);
+      if (!existingListing) {
         const listingTime = new Date(timestamp.getTime() - listingIndex * 1000);
-        store.listings.push({
+        const createdListing = {
           ...listing,
           vendorProfileId: entry.profile.id,
           status: "ACTIVE",
           isAvailable: true,
           createdAt: listingTime,
           updatedAt: listingTime,
-        });
+        };
+        store.listings.push(createdListing);
+        existingListingsById.set(listing.id, createdListing);
+      } else {
+        existingListing.title = listing.title;
+        existingListing.description = listing.description;
+        existingListing.priceKobo = listing.priceKobo;
+        existingListing.totalQuantity = listing.totalQuantity;
+        existingListing.pricingUnit = listing.pricingUnit;
+        existingListing.status = "ACTIVE";
+        existingListing.isAvailable = true;
       }
     });
   });
 
-  const existingBundleIds = new Set(store.vendorBundles.map((b) => b.id));
-  const existingBundleItemIds = new Set(store.vendorBundleItems.map((i) => i.id));
+  const existingBundlesById = new Map(store.vendorBundles.map((b) => [b.id, b]));
+  const existingBundleItemsById = new Map(
+    store.vendorBundleItems.map((i) => [i.id, i])
+  );
 
   SAMPLE_BUNDLES.forEach((bundle, bundleIndex) => {
     const timestamp = new Date(baseTime - bundleIndex * 30_000);
+    const existingBundle = existingBundlesById.get(bundle.id);
 
-    if (!existingBundleIds.has(bundle.id)) {
-      store.vendorBundles.push({
+    if (!existingBundle) {
+      const createdBundle = {
         id: bundle.id,
         vendorProfileId: bundle.vendorProfileId,
         title: bundle.title,
@@ -189,20 +218,32 @@ function syncSeededStore(store: InMemoryStore) {
         status: bundle.status,
         createdAt: timestamp,
         updatedAt: timestamp,
-      });
+      };
+      store.vendorBundles.push(createdBundle);
+      existingBundlesById.set(bundle.id, createdBundle);
+    } else {
+      existingBundle.title = bundle.title;
+      existingBundle.description = bundle.description;
+      existingBundle.priceKobo = bundle.priceKobo;
+      existingBundle.status = bundle.status;
     }
 
     bundle.items.forEach((item, itemIndex) => {
-      if (!existingBundleItemIds.has(item.id)) {
+      const existingItem = existingBundleItemsById.get(item.id);
+      if (!existingItem) {
         const itemTime = new Date(timestamp.getTime() - itemIndex * 1000);
-        store.vendorBundleItems.push({
+        const createdItem = {
           id: item.id,
           bundleId: bundle.id,
           listingId: item.listingId,
           quantity: item.quantity,
           createdAt: itemTime,
           updatedAt: itemTime,
-        });
+        };
+        store.vendorBundleItems.push(createdItem);
+        existingBundleItemsById.set(item.id, createdItem);
+      } else {
+        existingItem.quantity = item.quantity;
       }
     });
   });
@@ -228,7 +269,15 @@ function matchesScalarFilter(val: unknown, filter: unknown): boolean {
   }
 
   const f = filter as AnyRecord;
-  if ("equals" in f && !matchesScalarFilter(val, f.equals)) return false;
+  if ("equals" in f) {
+    if (f.mode === "insensitive" && typeof f.equals === "string") {
+      if (val == null || String(val).toLowerCase() !== f.equals.toLowerCase()) {
+        return false;
+      }
+    } else if (!matchesScalarFilter(val, f.equals)) {
+      return false;
+    }
+  }
   if ("in" in f && Array.isArray(f.in) && !f.in.includes(val)) return false;
   if ("notIn" in f && Array.isArray(f.notIn) && f.notIn.includes(val)) return false;
   if ("not" in f && matchesScalarFilter(val, f.not)) return false;
@@ -282,6 +331,25 @@ function matchesWhere(
       const user = store.users.find((u) => u.id === row.userId);
       const subWhere = (condition as AnyRecord)?.is ?? condition;
       if (!user || !matchesWhere(store, "user", user, subWhere)) return false;
+      continue;
+    }
+    if (model === "vendorProfile" && key === "listings") {
+      const rows = store.listings.filter((l) => l.vendorProfileId === row.id);
+      if (condition.some) {
+        const subWhere =
+          typeof condition.some === "object" &&
+          Object.keys(condition.some).length > 0
+            ? (condition.some as AnyRecord)
+            : undefined;
+        const ok = rows.some((l) => matchesWhere(store, "listing", l, subWhere));
+        if (!ok) return false;
+      }
+      if (condition.every) {
+        const ok = rows.every((l) =>
+          matchesWhere(store, "listing", l, condition.every as AnyRecord)
+        );
+        if (!ok) return false;
+      }
       continue;
     }
     if (model === "listing" && key === "vendorProfile") {
@@ -913,7 +981,12 @@ export async function ensureSampleVendors(): Promise<void> {
   if (!globalForPrisma.flamingoSeedPromise) {
     globalForPrisma.flamingoSeedPromise = (async () => {
       try {
-        const [existingProfiles, existingBundles] = await Promise.all([
+        const [
+          existingProfiles,
+          existingBundles,
+          overpricedListingsCount,
+          overpricedBundlesCount,
+        ] = await Promise.all([
           db.vendorProfile.findMany({
             where: {
               id: { in: SAMPLE_VENDORS.map((v) => v.profile.id) },
@@ -926,11 +999,27 @@ export async function ensureSampleVendors(): Promise<void> {
             },
             select: { id: true },
           }),
+          db.listing.count({
+            where: {
+              id: {
+                in: SAMPLE_VENDORS.flatMap((v) => v.listings.map((l) => l.id)),
+              },
+              priceKobo: { gte: 5_000_000 },
+            },
+          }),
+          db.vendorBundle.count({
+            where: {
+              id: { in: SAMPLE_BUNDLES.map((b) => b.id) },
+              priceKobo: { gte: 5_000_000 },
+            },
+          }),
         ]);
 
         if (
           existingProfiles.length >= SAMPLE_VENDORS.length &&
-          existingBundles.length >= SAMPLE_BUNDLES.length
+          existingBundles.length >= SAMPLE_BUNDLES.length &&
+          overpricedListingsCount === 0 &&
+          overpricedBundlesCount === 0
         ) {
           return;
         }
@@ -940,30 +1029,54 @@ export async function ensureSampleVendors(): Promise<void> {
         const listingIdMap = new Map<string, string>();
 
         for (const entry of SAMPLE_VENDORS) {
-          const user = await db.user.upsert({
-            where: { email: entry.user.email },
-            update: {},
-            create: {
-              id: entry.user.id,
-              fullName: entry.user.fullName,
-              state: entry.user.state,
-              city: entry.user.city,
-              email: entry.user.email,
-              phone: entry.user.phone,
-              passwordHash: null,
-              marketingEmailsOptIn: false,
-              role: "VENDOR",
-              status: "ACTIVE",
-              emailVerifiedAt: now,
+          const existingUser = await db.user.findFirst({
+            where: {
+              OR: [
+                { email: entry.user.email },
+                { phone: entry.user.phone },
+                { id: entry.user.id },
+              ],
             },
           });
+
+          const user = existingUser
+            ? await db.user.update({
+                where: { id: existingUser.id },
+                data: {
+                  fullName: entry.user.fullName,
+                  state: entry.user.state,
+                  city: entry.user.city,
+                  role: "VENDOR",
+                  status: "ACTIVE",
+                },
+              })
+            : await db.user.create({
+                data: {
+                  id: entry.user.id,
+                  fullName: entry.user.fullName,
+                  state: entry.user.state,
+                  city: entry.user.city,
+                  email: entry.user.email,
+                  phone: entry.user.phone,
+                  passwordHash: null,
+                  marketingEmailsOptIn: false,
+                  role: "VENDOR",
+                  status: "ACTIVE",
+                  emailVerifiedAt: now,
+                },
+              });
 
           const profile = await db.vendorProfile.upsert({
             where: { userId: user.id },
             update: {
+              businessName: entry.profile.businessName,
               logoUrl: entry.profile.logoUrl,
               isFeatured: entry.profile.isFeatured,
+              primaryCategory: entry.profile.primaryCategory,
               segments: entry.profile.segments,
+              country: entry.profile.country,
+              state: entry.profile.state,
+              city: entry.profile.city,
               kycStatus: "VERIFIED",
               payoutStatus: "VERIFIED",
             },
@@ -996,7 +1109,12 @@ export async function ensureSampleVendors(): Promise<void> {
                 },
               },
               update: {
+                title: listing.title,
+                description: listing.description,
+                category: listing.category,
+                priceKobo: listing.priceKobo,
                 totalQuantity: listing.totalQuantity,
+                pricingUnit: listing.pricingUnit,
                 status: "ACTIVE",
                 isAvailable: true,
               },
@@ -1054,6 +1172,38 @@ export async function ensureSampleVendors(): Promise<void> {
                 },
               },
             });
+          } else {
+            await db.vendorBundle.update({
+              where: { id: existingBundle.id },
+              data: {
+                title: bundle.title,
+                description: bundle.description,
+                priceKobo: bundle.priceKobo,
+                status: bundle.status,
+              },
+            });
+
+            for (const item of bundle.items) {
+              const targetListingId =
+                listingIdMap.get(item.listingId) ?? item.listingId;
+              await db.vendorBundleItem.upsert({
+                where: {
+                  bundleId_listingId: {
+                    bundleId: existingBundle.id,
+                    listingId: targetListingId,
+                  },
+                },
+                update: {
+                  quantity: item.quantity,
+                },
+                create: {
+                  id: item.id,
+                  bundleId: existingBundle.id,
+                  listingId: targetListingId,
+                  quantity: item.quantity,
+                },
+              });
+            }
           }
         }
       } catch (error) {

@@ -3,7 +3,13 @@ import Link from "next/link";
 import { MapPin, Package, Sparkles, Tag } from "lucide-react";
 
 import AddBundleToCartButton from "@/components/customer/AddBundleToCartButton";
+import BundleFilters from "./BundleFilters";
+import {
+  getStateFilterVariants,
+  normalizeNigerianState,
+} from "@/app/data/nigerianStates";
 import { db, ensureSampleVendors } from "@/app/lib/db";
+import { getCurrentUser } from "@/app/lib/session";
 
 export const dynamic = "force-dynamic";
 
@@ -18,6 +24,7 @@ function formatNaira(priceKobo: number) {
 type BundlesPageProps = {
   searchParams: Promise<{
     category?: string;
+    state?: string;
   }>;
 };
 
@@ -25,8 +32,36 @@ export default async function CustomerBundlesPage({
   searchParams,
 }: BundlesPageProps) {
   await ensureSampleVendors();
-  const params = await searchParams;
+  const [params, currentUser] = await Promise.all([
+    searchParams,
+    getCurrentUser(),
+  ]);
   const selectedCategory = String(params.category ?? "").trim();
+
+  const hasStateParam = Object.prototype.hasOwnProperty.call(params, "state");
+  const savedState =
+    currentUser?.role === "CUSTOMER"
+      ? normalizeNigerianState(currentUser.state)
+      : "";
+  const rawSelectedState = hasStateParam
+    ? String(params.state ?? "").trim()
+    : savedState;
+  const selectedState = normalizeNigerianState(rawSelectedState);
+  const stateVariants = getStateFilterVariants(selectedState);
+
+  function buildBundlesHref(nextCategory?: string, nextState?: string) {
+    const query = new URLSearchParams();
+    if (nextCategory) {
+      query.set("category", nextCategory);
+    }
+    if (nextState !== undefined) {
+      query.set("state", nextState);
+    } else if (hasStateParam || selectedState) {
+      query.set("state", selectedState);
+    }
+    const qs = query.toString();
+    return qs ? `/customer/bundles?${qs}` : "/customer/bundles";
+  }
 
   const bundles = await db.vendorBundle.findMany({
     where: {
@@ -36,6 +71,16 @@ export default async function CustomerBundlesPage({
         user: {
           status: "ACTIVE",
         },
+        ...(stateVariants.length > 0
+          ? {
+              OR: stateVariants.map((variant) => ({
+                state: {
+                  equals: variant,
+                  mode: "insensitive" as const,
+                },
+              })),
+            }
+          : {}),
       },
       items: {
         some: {},
@@ -125,22 +170,40 @@ export default async function CustomerBundlesPage({
               </p>
             </div>
 
-            <Link
-              href="/customer/vendors"
-              className="inline-flex items-center gap-2 self-start rounded-xl border border-[#EAD5DF] bg-white px-4 py-2.5 text-sm font-semibold text-[#B60152] transition hover:bg-[#FCEBF2] sm:self-auto"
-            >
-              Browse individual vendors →
-            </Link>
+            <div className="flex flex-wrap items-center gap-3 self-start sm:self-auto">
+              <p className="text-sm font-medium text-[#737373]">
+                Showing packages in{" "}
+                <span className="font-bold text-[#B60152]">
+                  {selectedState || "All locations"}
+                </span>
+              </p>
+
+              {selectedState && (
+                <Link
+                  href={buildBundlesHref(selectedCategory || undefined, "")}
+                  className="rounded-full border border-[#EAD5DF] bg-white px-3 py-1 text-xs font-semibold text-[#B60152] transition hover:bg-[#FCEBF2]"
+                >
+                  View all locations
+                </Link>
+              )}
+
+              <Link
+                href="/customer/vendors"
+                className="inline-flex items-center gap-2 rounded-xl border border-[#EAD5DF] bg-white px-4 py-2.5 text-sm font-semibold text-[#B60152] transition hover:bg-[#FCEBF2]"
+              >
+                Browse individual vendors →
+              </Link>
+            </div>
           </div>
         </div>
       </section>
 
       {/* FILTER BAR & PACKAGES GRID */}
       <div className="mx-auto max-w-7xl px-5 py-8 sm:px-6 sm:py-10">
-        {categories.length > 0 && (
-          <div className="mb-8 flex flex-wrap items-center gap-2">
+        <div className="mb-8 flex flex-col gap-4 rounded-2xl border border-[#F0E3E9] bg-white p-3.5 shadow-sm lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex flex-wrap items-center gap-2">
             <Link
-              href="/customer/bundles"
+              href={buildBundlesHref(undefined)}
               className={`rounded-xl px-4 py-2 text-xs font-semibold transition ${
                 !selectedCategory
                   ? "bg-[#B60152] text-white shadow-sm"
@@ -153,7 +216,7 @@ export default async function CustomerBundlesPage({
             {categories.map((category) => (
               <Link
                 key={category}
-                href={`/customer/bundles?category=${encodeURIComponent(category)}`}
+                href={buildBundlesHref(category)}
                 className={`rounded-xl px-4 py-2 text-xs font-semibold transition ${
                   selectedCategory === category
                     ? "bg-[#B60152] text-white shadow-sm"
@@ -164,7 +227,9 @@ export default async function CustomerBundlesPage({
               </Link>
             ))}
           </div>
-        )}
+
+          <BundleFilters selectedState={selectedState} />
+        </div>
 
         {visibleBundles.length > 0 ? (
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -337,16 +402,16 @@ export default async function CustomerBundlesPage({
         ) : (
           <div className="rounded-3xl border border-dashed border-[#F0E3E9] bg-white px-8 py-14 text-center">
             <h2 className="text-xl font-bold text-[#29232A]">
-              No packages available in this category
+              No packages available for your current filters
             </h2>
             <p className="mt-2 text-sm text-[#737373]">
-              Try viewing all packages or browsing individual vendor listings.
+              Try changing your location or category filter, or view all marketplace packages.
             </p>
             <Link
-              href="/customer/bundles"
+              href="/customer/bundles?state="
               className="mt-6 inline-flex rounded-xl bg-[#B60152] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#C40032]"
             >
-              Show all packages
+              Show all packages &amp; locations
             </Link>
           </div>
         )}

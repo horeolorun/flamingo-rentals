@@ -1,13 +1,51 @@
-
 import { NextResponse } from "next/server";
+
+import {
+  getStateFilterVariants,
+  normalizeNigerianState,
+} from "@/app/data/nigerianStates";
 import { db, ensureSampleVendors } from "@/app/lib/db";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-export async function GET() {
+export async function GET(request: Request) {
   try {
     await ensureSampleVendors();
+
+    const { searchParams } = new URL(request.url);
+    const rawState = String(searchParams.get("state") ?? "").trim();
+    const selectedState = normalizeNigerianState(rawState);
+    const selectedCity = String(searchParams.get("city") ?? "").trim();
+    const selectedCategory = String(searchParams.get("category") ?? "").trim();
+    const search = String(searchParams.get("q") ?? "").trim();
+
+    const stateVariants = getStateFilterVariants(selectedState);
+
+    const vendorAndConditions = [
+      ...(stateVariants.length > 0
+        ? [
+            {
+              OR: stateVariants.map((variant) => ({
+                state: {
+                  equals: variant,
+                  mode: "insensitive" as const,
+                },
+              })),
+            },
+          ]
+        : []),
+      ...(selectedCity
+        ? [
+            {
+              city: {
+                equals: selectedCity,
+                mode: "insensitive" as const,
+              },
+            },
+          ]
+        : []),
+    ];
 
     const bundles = await db.vendorBundle.findMany({
       where: {
@@ -17,6 +55,9 @@ export async function GET() {
           user: {
             status: "ACTIVE",
           },
+          ...(vendorAndConditions.length > 0
+            ? { AND: vendorAndConditions }
+            : {}),
         },
         items: {
           some: {},
@@ -66,7 +107,37 @@ export async function GET() {
       },
     });
 
-    const enriched = bundles.map((bundle) => {
+    const filteredBundles = bundles.filter((bundle) => {
+      if (selectedCategory) {
+        const matchesCat = bundle.items.some(
+          (item) =>
+            item.listing.category.toLowerCase() ===
+            selectedCategory.toLowerCase()
+        );
+        if (!matchesCat) return false;
+      }
+
+      if (search) {
+        const needle = search.toLowerCase();
+        const matchesTitle = bundle.title.toLowerCase().includes(needle);
+        const matchesDesc = (bundle.description ?? "")
+          .toLowerCase()
+          .includes(needle);
+        const matchesVendor = (bundle.vendorProfile.businessName ?? "")
+          .toLowerCase()
+          .includes(needle);
+        const matchesItem = bundle.items.some((item) =>
+          item.listing.title.toLowerCase().includes(needle)
+        );
+        if (!matchesTitle && !matchesDesc && !matchesVendor && !matchesItem) {
+          return false;
+        }
+      }
+
+      return true;
+    });
+
+    const enriched = filteredBundles.map((bundle) => {
       const regularPriceKobo = bundle.items.reduce(
         (sum, item) => sum + item.listing.priceKobo * item.quantity,
         0

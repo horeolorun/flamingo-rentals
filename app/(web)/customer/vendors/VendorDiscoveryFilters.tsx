@@ -10,7 +10,7 @@ type VendorDiscoveryFiltersProps = {
   search: string;
   selectedState: string;
   selectedCity: string;
-  states: string[];
+  states: readonly string[];
   cities: string[];
 };
 
@@ -40,10 +40,16 @@ export default function VendorDiscoveryFilters({
     const params = new URLSearchParams(searchParams.toString());
 
     Object.entries(updates).forEach(([key, value]) => {
-      if (value) {
-        params.set(key, value);
-      } else {
+      if (value === null) {
         params.delete(key);
+      } else if (value === "") {
+        if (key === "state") {
+          params.set(key, "");
+        } else {
+          params.delete(key);
+        }
+      } else {
+        params.set(key, value);
       }
     });
 
@@ -64,7 +70,7 @@ export default function VendorDiscoveryFilters({
 
   function handleStateChange(value: string) {
     updateFilters({
-      state: value || null,
+      state: value,
       city: null,
     });
   }
