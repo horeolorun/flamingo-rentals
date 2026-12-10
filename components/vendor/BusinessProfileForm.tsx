@@ -114,7 +114,7 @@ export default function BusinessProfileForm({
             setBusinessName(event.target.value)
           }
           placeholder="e.g. Royal Events & Rentals"
-          className="mt-2 w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-primary focus:ring-2 focus:ring-primary/10"
+          className="mt-2 min-h-[44px] w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-base text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-primary focus:ring-2 focus:ring-primary/10"
         />
 
         <p className="mt-2 text-sm text-gray-500">
@@ -141,7 +141,7 @@ export default function BusinessProfileForm({
                 type="button"
                 aria-pressed={selected}
                 onClick={() => toggleSegment(segment)}
-                className={`rounded-full border px-4 py-2.5 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
+                className={`min-h-[44px] rounded-full border px-4 py-2.5 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
                   selected
                     ? "border-primary bg-primary text-white shadow-sm shadow-primary/10"
                     : "border-gray-200 bg-white text-gray-600 hover:border-pink-light hover:bg-pink-soft hover:text-primary"
@@ -159,7 +159,7 @@ export default function BusinessProfileForm({
         <button
           type="submit"
           disabled={isSaving}
-          className="rounded-xl bg-primary px-6 py-3 font-semibold text-white transition hover:bg-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+          className="min-h-[44px] w-full rounded-xl bg-primary px-6 py-3 font-semibold text-white transition hover:bg-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
         >
           {isSaving ? "Saving..." : "Save & Continue"}
         </button>

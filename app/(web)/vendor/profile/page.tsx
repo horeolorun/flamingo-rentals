@@ -56,7 +56,7 @@ function statusClass(status: string) {
 }
 
 const inputClass =
-  "mt-2 w-full rounded-xl border border-[#F0E3E9] bg-white px-4 py-3 text-[#29232A] outline-none transition placeholder:text-gray-400 focus:border-[#B60152] focus:ring-4 focus:ring-[#B60152]/5";
+  "mt-2 min-h-[44px] w-full rounded-xl border border-[#F0E3E9] bg-white px-4 py-3 text-base text-[#29232A] outline-none transition placeholder:text-gray-400 focus:border-[#B60152] focus:ring-4 focus:ring-[#B60152]/5";
 
 export default function VendorProfilePage() {
   const router = useRouter();
@@ -255,11 +255,11 @@ export default function VendorProfilePage() {
   */
   if (isLoading) {
     return (
-      <main className="min-h-[calc(100vh-76px)] bg-[#FFF9FB] px-6 py-16">
+      <main className="min-h-[calc(100vh-76px)] bg-[#FFF9FB] px-4 py-12 sm:px-6 sm:py-16">
         <div className="mx-auto max-w-6xl">
           <div className="h-5 w-24 animate-pulse rounded bg-[#FCEBF2]" />
 
-          <div className="mt-4 h-12 w-72 animate-pulse rounded-xl bg-[#FCEBF2]" />
+          <div className="mt-4 h-12 w-full max-w-72 animate-pulse rounded-xl bg-[#FCEBF2]" />
 
           <div className="mt-10 grid gap-6 lg:grid-cols-[1.4fr_0.6fr]">
             <div className="h-[600px] animate-pulse rounded-3xl bg-white" />
@@ -275,8 +275,8 @@ export default function VendorProfilePage() {
   */
   if (!profile) {
     return (
-      <main className="min-h-[calc(100vh-76px)] bg-[#FFF9FB] px-6 py-16">
-        <div className="mx-auto max-w-4xl rounded-3xl border border-red-100 bg-red-50 p-8">
+      <main className="min-h-[calc(100vh-76px)] bg-[#FFF9FB] px-4 py-12 sm:px-6 sm:py-16">
+        <div className="mx-auto max-w-4xl rounded-3xl border border-red-100 bg-red-50 p-6 sm:p-8">
           <h1 className="text-xl font-bold text-red-800">
             Business profile unavailable
           </h1>
@@ -293,7 +293,7 @@ export default function VendorProfilePage() {
   const hasReviews = profile.business.reviewCount > 0;
 
   return (
-    <main className="min-h-[calc(100vh-76px)] bg-[#FFF9FB] px-6 py-14">
+    <main className="min-h-[calc(100vh-76px)] bg-[#FFF9FB] px-4 py-10 sm:px-6 sm:py-14">
       <div className="mx-auto max-w-6xl">
 
         {/* PAGE HEADER */}
@@ -302,7 +302,7 @@ export default function VendorProfilePage() {
             Vendor
           </p>
 
-          <h1 className="mt-3 text-4xl font-bold tracking-tight text-[#29232A]">
+          <h1 className="mt-3 text-3xl font-bold tracking-tight text-[#29232A] sm:text-4xl">
             Business Profile
           </h1>
 
@@ -317,7 +317,7 @@ export default function VendorProfilePage() {
           {/* EDITABLE BUSINESS DETAILS */}
           <form
             onSubmit={handleSubmit}
-            className="rounded-3xl border border-[#F0E3E9] bg-white p-7 shadow-sm md:p-9"
+            className="min-w-0 rounded-3xl border border-[#F0E3E9] bg-white p-5 shadow-sm sm:p-7 md:p-9"
           >
             <div>
               <h2 className="text-2xl font-bold text-[#29232A]">
@@ -375,7 +375,7 @@ export default function VendorProfilePage() {
                       key={segment}
                       type="button"
                       onClick={() => toggleSegment(segment)}
-                      className={`rounded-full border px-4 py-2.5 text-sm font-semibold transition ${
+                      className={`min-h-[44px] rounded-full border px-4 py-2.5 text-sm font-semibold transition ${
                         selected
                           ? "border-[#B60152] bg-[#B60152] text-white shadow-sm"
                           : "border-[#F0E3E9] bg-white text-[#737373] hover:border-[#B60152]/40 hover:bg-[#FFF6F9] hover:text-[#B60152]"
@@ -420,7 +420,7 @@ export default function VendorProfilePage() {
                     type="text"
                     value="Nigeria"
                     disabled
-                    className="mt-2 w-full cursor-not-allowed rounded-xl border border-[#F0E3E9] bg-gray-50 px-4 py-3 text-gray-500"
+                    className="mt-2 min-h-[44px] w-full cursor-not-allowed rounded-xl border border-[#F0E3E9] bg-gray-50 px-4 py-3 text-base text-gray-500"
                   />
                 </div>
 
@@ -496,7 +496,7 @@ export default function VendorProfilePage() {
               <button
                 type="submit"
                 disabled={isSaving}
-                className="rounded-xl bg-[#B60152] px-7 py-3.5 font-semibold text-white shadow-sm transition hover:bg-[#C40032] disabled:cursor-not-allowed disabled:opacity-50"
+                className="min-h-[44px] w-full rounded-xl bg-[#B60152] px-7 py-3.5 font-semibold text-white shadow-sm transition hover:bg-[#C40032] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
               >
                 {isSaving
                   ? "Saving..."
@@ -506,10 +506,10 @@ export default function VendorProfilePage() {
           </form>
 
           {/* ACCOUNT / SYSTEM INFORMATION */}
-          <aside className="space-y-6">
+          <aside className="min-w-0 space-y-6">
 
             {/* ACCOUNT */}
-            <section className="rounded-3xl border border-[#F0E3E9] bg-white p-6 shadow-sm">
+            <section className="rounded-3xl border border-[#F0E3E9] bg-white p-5 shadow-sm sm:p-6">
               <h2 className="text-lg font-bold text-[#29232A]">
                 Account
               </h2>
@@ -520,7 +520,7 @@ export default function VendorProfilePage() {
                     Owner
                   </p>
 
-                  <p className="mt-1 font-semibold text-[#29232A]">
+                  <p className="mt-1 break-words font-semibold text-[#29232A]">
                     {profile.fullName}
                   </p>
                 </div>
@@ -530,7 +530,7 @@ export default function VendorProfilePage() {
                     Email
                   </p>
 
-                  <p className="mt-1 break-words font-semibold text-[#29232A]">
+                  <p className="mt-1 break-all font-semibold text-[#29232A]">
                     {profile.email || "Not provided"}
                   </p>
                 </div>

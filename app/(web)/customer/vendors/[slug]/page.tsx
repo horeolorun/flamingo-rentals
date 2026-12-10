@@ -101,8 +101,8 @@ export default async function VendorPage({
     <main className="min-h-screen bg-[#FFF9FB]">
       {/* VENDOR HERO */}
       <section className="border-b border-[#F0E3E9] bg-white">
-        <div className="mx-auto grid max-w-7xl gap-10 px-6 py-12 lg:grid-cols-[0.8fr_1.2fr] lg:items-center">
-          <div className="relative h-[320px] overflow-hidden rounded-3xl">
+        <div className="mx-auto grid max-w-7xl gap-8 px-4 py-9 sm:gap-10 sm:px-6 sm:py-12 lg:grid-cols-[0.8fr_1.2fr] lg:items-center">
+          <div className="relative h-56 overflow-hidden rounded-3xl sm:h-[320px]">
             <Image
               src={vendor.logoUrl || "/home/hero-venue.jpg"}
               alt={businessName}
@@ -114,15 +114,15 @@ export default async function VendorPage({
             />
           </div>
 
-          <div>
+          <div className="min-w-0">
             <Link
               href="/customer/vendors"
-              className="text-sm font-semibold text-[#B60152] transition hover:text-[#C40032]"
+              className="inline-flex min-h-[44px] items-center text-sm font-semibold text-[#B60152] transition hover:text-[#C40032] sm:min-h-0"
             >
               ← Back to vendors
             </Link>
 
-            <div className="mt-6 flex flex-wrap items-center gap-3">
+            <div className="mt-4 flex flex-wrap items-center gap-2.5 sm:mt-6 sm:gap-3">
               {vendor.segments.map((segment) => (
                 <span
                   key={segment}
@@ -139,7 +139,7 @@ export default async function VendorPage({
               )}
             </div>
 
-            <h1 className="mt-5 text-4xl font-bold tracking-tight text-[#29232A] md:text-5xl">
+            <h1 className="mt-4 break-words text-3xl font-bold tracking-tight text-[#29232A] sm:mt-5 sm:text-4xl md:text-5xl">
               {businessName}
             </h1>
 
@@ -170,7 +170,7 @@ export default async function VendorPage({
 
       {/* PACKAGES & BUNDLES */}
       {activeBundles.length > 0 && (
-        <section className="mx-auto max-w-7xl px-6 pt-16 pb-4">
+        <section className="mx-auto max-w-7xl px-4 pt-12 pb-4 sm:px-6 sm:pt-16">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <p className="text-sm font-semibold uppercase tracking-wide text-[#B60152]">
@@ -222,10 +222,10 @@ export default async function VendorPage({
               return (
                 <article
                   key={bundle.id}
-                  className="flex flex-col justify-between rounded-3xl border border-[#EAC6D5] bg-white p-6 shadow-sm transition hover:border-[#B60152]/40 hover:shadow-md"
+                  className="flex min-w-0 flex-col justify-between rounded-3xl border border-[#EAC6D5] bg-white p-5 shadow-sm transition hover:border-[#B60152]/40 hover:shadow-md sm:p-6"
                 >
-                  <div>
-                    <div className="flex items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#FCEBF2] px-3 py-1 text-xs font-semibold text-[#B60152]">
                         <Package className="h-3.5 w-3.5" />
                         Bundle Package
@@ -307,19 +307,19 @@ export default async function VendorPage({
       )}
 
       {/* LISTINGS */}
-      <section className="mx-auto max-w-7xl px-6 py-16">
+      <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
         <div>
           <p className="text-sm font-semibold uppercase tracking-wide text-[#B60152]">
             Services & products
           </p>
 
-          <h2 className="mt-2 text-3xl font-bold text-[#29232A]">
+          <h2 className="mt-2 text-2xl font-bold text-[#29232A] sm:text-3xl">
             Available listings
           </h2>
         </div>
 
         {vendor.listings.length > 0 ? (
-          <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-8 grid gap-5 sm:mt-10 sm:gap-6 md:grid-cols-2 lg:grid-cols-3">
             {vendor.listings.map((listing) => {
               const canAddToCart =
                 listing.status === "ACTIVE" &&
@@ -330,7 +330,7 @@ export default async function VendorPage({
               return (
                 <article
                   key={listing.id}
-                  className="rounded-3xl border border-[#F0E3E9] bg-white p-6 shadow-sm transition hover:border-[#F8DCE8] hover:shadow-md"
+                  className="min-w-0 rounded-3xl border border-[#F0E3E9] bg-white p-5 shadow-sm transition hover:border-[#F8DCE8] hover:shadow-md sm:p-6"
                 >
                   <span className="rounded-full bg-[#FCEBF2] px-3 py-1.5 text-xs font-semibold text-[#B60152]">
                     {listing.category}

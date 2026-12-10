@@ -28,9 +28,9 @@ export default function BundleFilters({ selectedState }: BundleFiltersProps) {
   }
 
   return (
-    <div className="flex shrink-0 items-center gap-2">
+    <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:shrink-0 sm:items-center">
       <span className="flex items-center gap-1.5 text-xs font-semibold text-[#737373]">
-        <MapPin className="h-4 w-4 text-[#B60152]" aria-hidden="true" />
+        <MapPin className="h-4 w-4 shrink-0 text-[#B60152]" aria-hidden="true" />
         Location
       </span>
 
@@ -38,7 +38,7 @@ export default function BundleFilters({ selectedState }: BundleFiltersProps) {
         value={selectedState}
         onChange={(event) => handleStateChange(event.target.value)}
         aria-label="Filter packages by state"
-        className="h-10 max-w-[190px] rounded-full border border-[#F0E3E9] bg-white px-3.5 text-xs font-semibold text-[#29232A] outline-none transition focus:border-[#B60152]"
+        className="min-h-[44px] w-full rounded-full border border-[#F0E3E9] bg-white px-3.5 text-base font-semibold text-[#29232A] outline-none transition focus:border-[#B60152] sm:h-10 sm:min-h-0 sm:w-auto sm:max-w-[190px] sm:text-xs"
       >
         <option value="">All states</option>
         {marketplaceNigerianStates.map((stateName) => (

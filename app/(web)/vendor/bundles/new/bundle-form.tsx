@@ -145,7 +145,7 @@ export default function BundleForm({ listings }: Props) {
     <form onSubmit={handleSubmit} className="space-y-8">
 
       {/* BUNDLE DETAILS */}
-      <section className="rounded-3xl border border-[#F0E3E9] bg-white p-6 shadow-sm sm:p-8">
+      <section className="rounded-3xl border border-[#F0E3E9] bg-white p-5 shadow-sm sm:p-8">
         <h2 className="text-xl font-bold text-[#29232A]">
           1. Bundle Details
         </h2>
@@ -172,7 +172,7 @@ export default function BundleForm({ listings }: Props) {
               placeholder="e.g. Complete Photography Package"
               maxLength={100}
               required
-              className="w-full rounded-xl border border-[#EAC6D5] bg-white px-4 py-3 text-[#29232A] outline-none transition focus:border-[#B60152] focus:ring-2 focus:ring-[#B60152]/10"
+              className="min-h-[44px] w-full rounded-xl border border-[#EAC6D5] bg-white px-4 py-3 text-base text-[#29232A] outline-none transition focus:border-[#B60152] focus:ring-2 focus:ring-[#B60152]/10"
             />
           </div>
 
@@ -191,14 +191,14 @@ export default function BundleForm({ listings }: Props) {
               placeholder="Describe what is included in this package..."
               rows={4}
               maxLength={1000}
-              className="w-full resize-y rounded-xl border border-[#EAC6D5] bg-white px-4 py-3 text-[#29232A] outline-none transition focus:border-[#B60152] focus:ring-2 focus:ring-[#B60152]/10"
+              className="min-h-[44px] w-full resize-y rounded-xl border border-[#EAC6D5] bg-white px-4 py-3 text-base text-[#29232A] outline-none transition focus:border-[#B60152] focus:ring-2 focus:ring-[#B60152]/10"
             />
           </div>
         </div>
       </section>
 
       {/* LISTING SELECTION */}
-      <section className="rounded-3xl border border-[#F0E3E9] bg-white p-6 shadow-sm sm:p-8">
+      <section className="rounded-3xl border border-[#F0E3E9] bg-white p-5 shadow-sm sm:p-8">
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
           <div>
             <h2 className="text-xl font-bold text-[#29232A]">
@@ -216,7 +216,7 @@ export default function BundleForm({ listings }: Props) {
         </div>
 
         {listings.length === 0 ? (
-          <div className="mt-6 rounded-2xl border border-dashed border-[#EAC6D5] bg-[#FFF9FB] p-8 text-center">
+          <div className="mt-6 rounded-2xl border border-dashed border-[#EAC6D5] bg-[#FFF9FB] p-6 text-center sm:p-8">
             <h3 className="font-bold text-[#29232A]">
               No eligible listings found
             </h3>
@@ -228,7 +228,7 @@ export default function BundleForm({ listings }: Props) {
 
             <Link
               href="/vendor/listings"
-              className="mt-5 inline-flex rounded-xl bg-[#B60152] px-5 py-3 text-sm font-semibold text-white hover:bg-[#C40032]"
+              className="mt-5 inline-flex min-h-[44px] items-center justify-center rounded-xl bg-[#B60152] px-5 py-3 text-sm font-semibold text-white hover:bg-[#C40032]"
             >
               Manage My Listings
             </Link>
@@ -238,19 +238,19 @@ export default function BundleForm({ listings }: Props) {
             {listings.map((listing) => (
               <div
                 key={listing.id}
-                className={`rounded-2xl border p-5 transition ${
+                className={`min-w-0 rounded-2xl border p-4 transition sm:p-5 ${
                   selected[listing.id]
                     ? "border-[#B60152] bg-[#FFF9FB]"
                     : "border-[#F0E3E9] bg-white"
                 }`}
               >
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                  <label className="flex cursor-pointer items-start gap-3">
+                  <label className="flex min-w-0 cursor-pointer items-start gap-3">
                     <input
                       type="checkbox"
                       checked={Boolean(selected[listing.id])}
                       onChange={() => toggleListing(listing.id)}
-                      className="mt-1 h-5 w-5 accent-[#B60152]"
+                      className="mt-1 h-5 w-5 shrink-0 accent-[#B60152]"
                     />
 
                     <span>
@@ -286,7 +286,7 @@ export default function BundleForm({ listings }: Props) {
                         Quantity
                       </label>
 
-                      <input
+                        <input
                         id={`quantity-${listing.id}`}
                         type="number"
                         min={1}
@@ -296,7 +296,7 @@ export default function BundleForm({ listings }: Props) {
                         onChange={(event) =>
                           updateQuantity(listing.id, event.target.value)
                         }
-                        className="w-full rounded-xl border border-[#EAC6D5] px-3 py-2 text-[#29232A] outline-none focus:border-[#B60152]"
+                        className="min-h-[44px] w-full rounded-xl border border-[#EAC6D5] px-3 py-2 text-base text-[#29232A] outline-none focus:border-[#B60152]"
                       />
                     </div>
                   )}
@@ -308,7 +308,7 @@ export default function BundleForm({ listings }: Props) {
       </section>
 
       {/* PACKAGE PRICE */}
-      <section className="rounded-3xl border border-[#F0E3E9] bg-white p-6 shadow-sm sm:p-8">
+      <section className="rounded-3xl border border-[#F0E3E9] bg-white p-5 shadow-sm sm:p-8">
         <h2 className="text-xl font-bold text-[#29232A]">
           3. Set Your Bundle Price
         </h2>
@@ -341,7 +341,7 @@ export default function BundleForm({ listings }: Props) {
               onChange={(event) => setPrice(event.target.value)}
               placeholder="150000"
               required
-              className="w-full px-4 py-3 text-[#29232A] outline-none"
+              className="min-h-[44px] w-full px-4 py-3 text-base text-[#29232A] outline-none"
             />
           </div>
         </div>
@@ -374,7 +374,7 @@ export default function BundleForm({ listings }: Props) {
       <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-between">
         <Link
           href="/vendor/listings"
-          className="inline-flex items-center justify-center rounded-xl border border-[#EAC6D5] bg-white px-6 py-3 font-semibold text-[#29232A] transition hover:bg-[#FFF9FB]"
+          className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-[#EAC6D5] bg-white px-6 py-3 font-semibold text-[#29232A] transition hover:bg-[#FFF9FB]"
         >
           Cancel
         </Link>
@@ -382,7 +382,7 @@ export default function BundleForm({ listings }: Props) {
         <button
           type="submit"
           disabled={loading || listings.length === 0}
-          className="rounded-xl bg-[#B60152] px-7 py-3 font-semibold text-white shadow-sm transition hover:bg-[#C40032] disabled:cursor-not-allowed disabled:opacity-50"
+          className="min-h-[44px] rounded-xl bg-[#B60152] px-7 py-3 font-semibold text-white shadow-sm transition hover:bg-[#C40032] disabled:cursor-not-allowed disabled:opacity-50"
         >
           {loading ? "Creating Bundle..." : "Create Bundle"}
         </button>

@@ -10,7 +10,7 @@ import {
   useEffect,
   useState,
 } from "react";
-import { Package } from "lucide-react";
+import { Menu, Package, X } from "lucide-react";
 
 type CurrentUser = {
   id: string;
@@ -36,6 +36,17 @@ const [isLoading, setIsLoading] = useState(true);
 const [isSigningOut, setIsSigningOut] = useState(false);
 const [activeSection, setActiveSection] = useState("");
 const [cartCount, setCartCount] = useState(0);
+const [menuOpenPath, setMenuOpenPath] = useState<string | null>(null);
+
+const isMobileMenuOpen = menuOpenPath === pathname;
+
+function toggleMobileMenu() {
+  setMenuOpenPath((current) => (current === pathname ? null : pathname));
+}
+
+function closeMobileMenu() {
+  setMenuOpenPath(null);
+}
 
 // LOAD AND REFRESH CART COUNT
 useEffect(() => {
@@ -225,18 +236,28 @@ useEffect(() => {
       : "relative flex h-11 w-11 items-center justify-center rounded-xl text-gray-600 transition hover:bg-primary/5 hover:text-primary";
   }
 
+  function mobileNavItemClass(active: boolean) {
+    return active
+      ? "flex min-h-[44px] w-full items-center gap-3 rounded-xl bg-primary/10 px-4 py-2.5 text-sm font-semibold text-primary ring-1 ring-primary/20 transition"
+      : "flex min-h-[44px] w-full items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-semibold text-gray-700 transition hover:bg-primary/5 hover:text-primary";
+  }
+
   return (
     <header className="sticky top-0 z-50 border-b border-gray-100 bg-white/95 backdrop-blur">
-      <div className="mx-auto flex h-[76px] max-w-7xl items-center gap-6 px-6">
+      <div className="mx-auto flex h-[76px] max-w-7xl items-center gap-2 px-4 sm:gap-6 sm:px-6">
         
         {/* LOGO */}
-        <Link href="/" className="shrink-0 flex items-center">
+        <Link
+          href="/"
+          onClick={closeMobileMenu}
+          className="flex shrink-0 items-center"
+        >
           <Image
             src="/logo.png"
             alt="Flamingo Events & Rentals Logo"
             width={160}
             height={50}
-            className="object-contain h-12 w-auto"
+            className="h-9 w-auto object-contain sm:h-12"
             priority
           />
         </Link>
@@ -430,12 +451,13 @@ useEffect(() => {
         {/* ========================= */}
         {/* RIGHT SIDE */}
         {/* ========================= */}
-        <div className="ml-auto flex shrink-0 items-center gap-3">
+        <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-3">
           
           {/* CUSTOMER / GUEST CART */}
           {!isLoading && (!user || user.role === "CUSTOMER") && (
             <Link
               href="/customer/cart"
+              onClick={closeMobileMenu}
               aria-label="Booking cart"
               title="Booking cart"
               className={cartClass()}
@@ -456,19 +478,19 @@ useEffect(() => {
                 <circle cx="10" cy="20" r="1" />
                 <circle cx="18" cy="20" r="1" />
               </svg>
-             {/* LIVE CART COUNT */}
-<span
-  className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-white"
-  aria-label={`${cartCount} items in cart`}
->
-  {cartCount > 99 ? "99+" : cartCount}
-</span>
+              {/* LIVE CART COUNT */}
+              <span
+                className="absolute right-0 top-0 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-white"
+                aria-label={`${cartCount} items in cart`}
+              >
+                {cartCount > 99 ? "99+" : cartCount}
+              </span>
             </Link>
           )}
 
           {/* LOADING */}
           {isLoading && (
-            <div className="h-10 w-28 animate-pulse rounded-xl bg-gray-100" />
+            <div className="h-10 w-24 animate-pulse rounded-xl bg-gray-100 sm:w-28" />
           )}
 
           {/* ========================= */}
@@ -484,7 +506,8 @@ useEffect(() => {
               </Link>
               <Link
                 href="/auth/signup"
-                className="rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-primary-dark"
+                onClick={closeMobileMenu}
+                className="inline-flex min-h-[44px] items-center rounded-xl bg-primary px-3.5 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-primary-dark sm:px-5 sm:py-3 sm:text-sm"
               >
                 Get started
               </Link>
@@ -499,7 +522,7 @@ useEffect(() => {
               type="button"
               onClick={handleSignOut}
               disabled={isSigningOut}
-              className="rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-semibold text-gray-600 transition hover:border-primary/20 hover:bg-primary/5 hover:text-primary disabled:opacity-50"
+              className="hidden min-h-[44px] items-center rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-semibold text-gray-600 transition hover:border-primary/20 hover:bg-primary/5 hover:text-primary disabled:opacity-50 md:inline-flex"
             >
               {isSigningOut ? "Signing out..." : "Sign Out"}
             </button>
@@ -512,7 +535,7 @@ useEffect(() => {
             <>
               <Link
                 href="/vendor/profile"
-                className={vendorNavClass("/vendor/profile")}
+                className={`hidden md:inline-flex ${vendorNavClass("/vendor/profile")}`}
               >
                 Profile
               </Link>
@@ -520,14 +543,252 @@ useEffect(() => {
                 type="button"
                 onClick={handleSignOut}
                 disabled={isSigningOut}
-                className="rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-semibold text-gray-600 transition hover:border-primary/20 hover:bg-primary/5 hover:text-primary disabled:opacity-50"
+                className="hidden min-h-[44px] items-center rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-semibold text-gray-600 transition hover:border-primary/20 hover:bg-primary/5 hover:text-primary disabled:opacity-50 md:inline-flex"
               >
                 {isSigningOut ? "Signing out..." : "Sign Out"}
               </button>
             </>
           )}
+
+          {/* MOBILE MENU BUTTON */}
+          {!isLoading && (
+            <button
+              type="button"
+              onClick={toggleMobileMenu}
+              aria-label={
+                isMobileMenuOpen
+                  ? "Close navigation menu"
+                  : "Open navigation menu"
+              }
+              aria-expanded={isMobileMenuOpen}
+              aria-controls="mobile-navigation-drawer"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-gray-200 bg-white text-gray-700 transition hover:border-primary/30 hover:bg-primary/5 hover:text-primary md:hidden"
+            >
+              {isMobileMenuOpen ? (
+                <X className="h-5 w-5" aria-hidden="true" />
+              ) : (
+                <Menu className="h-5 w-5" aria-hidden="true" />
+              )}
+            </button>
+          )}
         </div>
       </div>
+
+      {/* MOBILE DRAWER */}
+      {!isLoading && isMobileMenuOpen && (
+        <nav
+          id="mobile-navigation-drawer"
+          aria-label="Mobile navigation"
+          className="max-h-[calc(100dvh-76px)] overflow-y-auto border-t border-gray-100 bg-white px-4 pb-5 pt-3 shadow-lg md:hidden"
+        >
+          {!user && (
+            <div className="space-y-1.5">
+              <Link
+                href="/#explore"
+                onClick={closeMobileMenu}
+                className={mobileNavItemClass(
+                  pathname === "/" &&
+                    (activeSection === "" || activeSection === "#explore")
+                )}
+              >
+                Explore
+              </Link>
+              <Link
+                href="/customer/vendors"
+                onClick={closeMobileMenu}
+                className={mobileNavItemClass(
+                  pathname.startsWith("/customer/vendors")
+                )}
+              >
+                Vendors
+              </Link>
+              <Link
+                href="/customer/bundles"
+                onClick={closeMobileMenu}
+                className={mobileNavItemClass(
+                  pathname.startsWith("/customer/bundles")
+                )}
+              >
+                Packages
+              </Link>
+              <Link
+                href="/#how-it-works"
+                onClick={closeMobileMenu}
+                className={mobileNavItemClass(
+                  pathname === "/" && activeSection === "#how-it-works"
+                )}
+              >
+                How it works
+              </Link>
+
+              <div className="mt-3 grid grid-cols-2 gap-2.5 border-t border-gray-100 pt-3">
+                <Link
+                  href="/auth/login"
+                  onClick={closeMobileMenu}
+                  className="flex min-h-[44px] items-center justify-center rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-semibold text-gray-700 transition hover:border-primary/30 hover:text-primary"
+                >
+                  Sign in
+                </Link>
+                <Link
+                  href="/auth/signup"
+                  onClick={closeMobileMenu}
+                  className="flex min-h-[44px] items-center justify-center rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-primary-dark"
+                >
+                  Get started
+                </Link>
+              </div>
+            </div>
+          )}
+
+          {user?.role === "CUSTOMER" && (
+            <div className="space-y-1.5">
+              <Link
+                href="/#explore"
+                onClick={closeMobileMenu}
+                className={mobileNavItemClass(
+                  pathname === "/" &&
+                    (activeSection === "" || activeSection === "#explore")
+                )}
+              >
+                Explore
+              </Link>
+              <Link
+                href="/customer/vendors"
+                onClick={closeMobileMenu}
+                className={mobileNavItemClass(
+                  pathname.startsWith("/customer/vendors")
+                )}
+              >
+                Vendors
+              </Link>
+              <Link
+                href="/customer/bundles"
+                onClick={closeMobileMenu}
+                className={mobileNavItemClass(
+                  pathname.startsWith("/customer/bundles")
+                )}
+              >
+                Packages
+              </Link>
+              <Link
+                href="/customer/bookings"
+                onClick={closeMobileMenu}
+                className={mobileNavItemClass(
+                  pathname.startsWith("/customer/bookings")
+                )}
+              >
+                My Bookings
+              </Link>
+              <Link
+                href="/customer/account"
+                onClick={closeMobileMenu}
+                className={mobileNavItemClass(
+                  pathname.startsWith("/customer/account") ||
+                    pathname.startsWith("/customer/settings")
+                )}
+              >
+                Profile
+              </Link>
+              <Link
+                href="/customer/cart"
+                onClick={closeMobileMenu}
+                className={mobileNavItemClass(
+                  pathname.startsWith("/customer/cart")
+                )}
+              >
+                Booking Cart ({cartCount})
+              </Link>
+
+              <div className="border-t border-gray-100 pt-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    closeMobileMenu();
+                    void handleSignOut();
+                  }}
+                  disabled={isSigningOut}
+                  className="flex min-h-[44px] w-full items-center justify-center rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-semibold text-gray-700 transition hover:border-primary/20 hover:bg-primary/5 hover:text-primary disabled:opacity-50"
+                >
+                  {isSigningOut ? "Signing out..." : "Sign Out"}
+                </button>
+              </div>
+            </div>
+          )}
+
+          {user?.role === "VENDOR" && (
+            <div className="space-y-1.5">
+              <Link
+                href="/vendor/dashboard"
+                onClick={closeMobileMenu}
+                className={mobileNavItemClass(
+                  pathname.startsWith("/vendor/dashboard")
+                )}
+              >
+                Dashboard
+              </Link>
+              <Link
+                href="/vendor/listings"
+                onClick={closeMobileMenu}
+                className={mobileNavItemClass(
+                  pathname.startsWith("/vendor/listings")
+                )}
+              >
+                Listings
+              </Link>
+              <Link
+                href="/vendor/bookings"
+                onClick={closeMobileMenu}
+                className={mobileNavItemClass(
+                  pathname.startsWith("/vendor/bookings")
+                )}
+              >
+                Bookings
+              </Link>
+              <Link
+                href="/vendor/availability"
+                onClick={closeMobileMenu}
+                className={mobileNavItemClass(
+                  pathname.startsWith("/vendor/availability")
+                )}
+              >
+                Availability
+              </Link>
+              <Link
+                href="/vendor/messages"
+                onClick={closeMobileMenu}
+                className={mobileNavItemClass(
+                  pathname.startsWith("/vendor/messages")
+                )}
+              >
+                Messages
+              </Link>
+              <Link
+                href="/vendor/profile"
+                onClick={closeMobileMenu}
+                className={mobileNavItemClass(
+                  pathname.startsWith("/vendor/profile")
+                )}
+              >
+                Profile
+              </Link>
+
+              <div className="border-t border-gray-100 pt-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    closeMobileMenu();
+                    void handleSignOut();
+                  }}
+                  disabled={isSigningOut}
+                  className="flex min-h-[44px] w-full items-center justify-center rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-semibold text-gray-700 transition hover:border-primary/20 hover:bg-primary/5 hover:text-primary disabled:opacity-50"
+                >
+                  {isSigningOut ? "Signing out..." : "Sign Out"}
+                </button>
+              </div>
+            </div>
+          )}
+        </nav>
+      )}
     </header>
   );
 }

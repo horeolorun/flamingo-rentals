@@ -261,7 +261,10 @@ function getStore(): InMemoryStore {
 
 function matchesScalarFilter(val: unknown, filter: unknown): boolean {
   if (filter === undefined) return true;
-  if (filter === null || typeof filter !== "object" || filter instanceof Date) {
+  if (filter === null) {
+    return val === null || val === undefined;
+  }
+  if (typeof filter !== "object" || filter instanceof Date) {
     if (val instanceof Date && filter instanceof Date) {
       return val.getTime() === filter.getTime();
     }
@@ -714,6 +717,10 @@ function applyDefaults(model: string, data: AnyRecord): AnyRecord {
   if (model === "checkoutSession") {
     base.currency = base.currency ?? "NGN";
     base.status = base.status ?? "PENDING_PAYMENT";
+  }
+  if (model === "verificationCode") {
+    base.attempts = base.attempts ?? 0;
+    base.usedAt = base.usedAt ?? null;
   }
 
   return base;

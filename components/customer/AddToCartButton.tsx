@@ -33,7 +33,7 @@ export default function AddToCartButton({
           setIsModalOpen(true);
         }}
         disabled={!canAddToCart}
-        className="w-full rounded-xl bg-[#B60152] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#C40032] disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-[#B60152]/30 focus:ring-offset-2"
+        className="min-h-[44px] w-full rounded-xl bg-[#B60152] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#C40032] disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-[#B60152]/30 focus:ring-offset-2"
       >
         {canAddToCart ? "Add to booking cart" : "Currently unavailable"}
       </button>

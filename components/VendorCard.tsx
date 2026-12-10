@@ -49,12 +49,12 @@ export default function VendorCard({
       </div>
 
       {/* DETAILS */}
-      <div className="p-5">
-        <p className="text-xs font-semibold uppercase tracking-wide text-primary">
+      <div className="min-w-0 p-4 sm:p-5">
+        <p className="truncate text-xs font-semibold uppercase tracking-wide text-primary">
           {segmentText}
         </p>
 
-        <h3 className="mt-2 text-lg font-semibold text-ink">
+        <h3 className="mt-2 break-words text-lg font-semibold text-ink">
           {businessName}
         </h3>
 

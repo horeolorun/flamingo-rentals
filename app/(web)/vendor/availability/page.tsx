@@ -191,7 +191,7 @@ export default function VendorAvailabilityPage() {
   }
 
   return (
-    <main className="min-h-[calc(100vh-76px)] bg-[#FFF9FB] px-6 py-14">
+    <main className="min-h-[calc(100vh-76px)] bg-[#FFF9FB] px-4 py-10 sm:px-6 sm:py-14">
       <div className="mx-auto max-w-6xl">
 
         {/* PAGE HEADER */}
@@ -200,7 +200,7 @@ export default function VendorAvailabilityPage() {
             Vendor
           </p>
 
-          <h1 className="mt-3 text-4xl font-bold tracking-tight text-[#29232A]">
+          <h1 className="mt-3 text-3xl font-bold tracking-tight text-[#29232A] sm:text-4xl">
             Availability
           </h1>
 
@@ -214,7 +214,7 @@ export default function VendorAvailabilityPage() {
         <div className="mt-10 grid gap-8 lg:grid-cols-[0.8fr_1.2fr]">
 
           {/* ADD UNAVAILABLE PERIOD */}
-          <section className="rounded-3xl border border-[#F0E3E9] bg-white p-7 shadow-sm">
+          <section className="min-w-0 rounded-3xl border border-[#F0E3E9] bg-white p-5 shadow-sm sm:p-7">
             <h2 className="text-xl font-bold text-[#29232A]">
               Block dates
             </h2>
@@ -242,7 +242,7 @@ export default function VendorAvailabilityPage() {
                   type="date"
                   value={startDate}
                   onChange={(event) => setStartDate(event.target.value)}
-                  className="mt-2 w-full rounded-xl border border-[#F0E3E9] bg-white px-4 py-3 text-[#29232A] outline-none transition focus:border-[#B60152] focus:ring-4 focus:ring-[#B60152]/10"
+                  className="mt-2 min-h-[44px] w-full rounded-xl border border-[#F0E3E9] bg-white px-4 py-3 text-base text-[#29232A] outline-none transition focus:border-[#B60152] focus:ring-4 focus:ring-[#B60152]/10"
                 />
               </div>
 
@@ -261,7 +261,7 @@ export default function VendorAvailabilityPage() {
                   value={endDate}
                   min={startDate || undefined}
                   onChange={(event) => setEndDate(event.target.value)}
-                  className="mt-2 w-full rounded-xl border border-[#F0E3E9] bg-white px-4 py-3 text-[#29232A] outline-none transition focus:border-[#B60152] focus:ring-4 focus:ring-[#B60152]/10"
+                  className="mt-2 min-h-[44px] w-full rounded-xl border border-[#F0E3E9] bg-white px-4 py-3 text-base text-[#29232A] outline-none transition focus:border-[#B60152] focus:ring-4 focus:ring-[#B60152]/10"
                 />
               </div>
 
@@ -284,7 +284,7 @@ export default function VendorAvailabilityPage() {
                   rows={3}
                   onChange={(event) => setReason(event.target.value)}
                   placeholder="e.g. Already booked for a private event"
-                  className="mt-2 w-full resize-none rounded-xl border border-[#F0E3E9] bg-white px-4 py-3 text-[#29232A] outline-none transition placeholder:text-gray-400 focus:border-[#B60152] focus:ring-4 focus:ring-[#B60152]/10"
+                  className="mt-2 min-h-[44px] w-full resize-none rounded-xl border border-[#F0E3E9] bg-white px-4 py-3 text-base text-[#29232A] outline-none transition placeholder:text-gray-400 focus:border-[#B60152] focus:ring-4 focus:ring-[#B60152]/10"
                 />
 
                 <p className="mt-2 text-right text-xs text-[#737373]">
@@ -307,7 +307,7 @@ export default function VendorAvailabilityPage() {
               <button
                 type="submit"
                 disabled={isSaving}
-                className="w-full rounded-xl bg-[#B60152] px-6 py-3.5 font-semibold text-white transition hover:bg-[#C40032] disabled:cursor-not-allowed disabled:opacity-50"
+                className="min-h-[44px] w-full rounded-xl bg-[#B60152] px-6 py-3.5 font-semibold text-white transition hover:bg-[#C40032] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {isSaving ? "Saving..." : "Mark as unavailable"}
               </button>
@@ -315,7 +315,7 @@ export default function VendorAvailabilityPage() {
           </section>
 
           {/* CURRENT CALENDAR BLOCKS */}
-          <section className="rounded-3xl border border-[#F0E3E9] bg-white p-7 shadow-sm">
+          <section className="min-w-0 rounded-3xl border border-[#F0E3E9] bg-white p-5 shadow-sm sm:p-7">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
                 <h2 className="text-xl font-bold text-[#29232A]">
@@ -372,10 +372,10 @@ export default function VendorAvailabilityPage() {
                 {blocks.map((block) => (
                   <article
                     key={block.id}
-                    className="rounded-2xl border border-[#F0E3E9] bg-[#FFF9FB] p-5"
+                    className="min-w-0 rounded-2xl border border-[#F0E3E9] bg-[#FFF9FB] p-4 sm:p-5"
                   >
                     <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                      <div>
+                      <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
                           <span className="rounded-full bg-red-50 px-3 py-1 text-xs font-semibold text-red-700">
                             Unavailable
@@ -405,7 +405,7 @@ export default function VendorAvailabilityPage() {
                         </p>
 
                         {block.reason && (
-                          <p className="mt-2 text-sm leading-6 text-[#737373]">
+                          <p className="mt-2 break-words text-sm leading-6 text-[#737373]">
                             {block.reason}
                           </p>
                         )}
@@ -416,7 +416,7 @@ export default function VendorAvailabilityPage() {
                           type="button"
                           disabled={deletingId === block.id}
                           onClick={() => removeBlock(block.id)}
-                          className="shrink-0 rounded-xl border border-red-100 bg-white px-4 py-2.5 text-sm font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-50"
+                          className="min-h-[44px] w-full shrink-0 rounded-xl border border-red-100 bg-white px-4 py-2.5 text-sm font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-50 sm:w-auto"
                         >
                           {deletingId === block.id
                             ? "Removing..."
@@ -432,7 +432,7 @@ export default function VendorAvailabilityPage() {
         </div>
 
         {/* HOW THIS WILL WORK */}
-        <section className="mt-8 rounded-3xl border border-[#F0E3E9] bg-[#FFF6F9] p-7">
+        <section className="mt-8 rounded-3xl border border-[#F0E3E9] bg-[#FFF6F9] p-5 sm:p-7">
           <h2 className="font-bold text-[#29232A]">
             How Flamingo uses your availability
           </h2>

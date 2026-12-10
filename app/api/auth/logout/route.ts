@@ -1,94 +1,66 @@
-import {
-  createHash,
-} from "crypto";
-
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 
 import { getExpiredCookieOptions } from "@/app/lib/cookies";
 import { db } from "@/app/lib/db";
+import {
+  getSessionTokenFromRequest,
+  hashSessionToken,
+  SESSION_COOKIE_NAME,
+} from "@/app/lib/session";
 
 export const runtime = "nodejs";
 
-const SESSION_COOKIE_NAME =
-  "flamingo_session";
-
-function hashSessionToken(
-  token: string
-) {
-  return createHash("sha256")
-    .update(token)
-    .digest("hex");
-}
-
 export async function POST(request: Request) {
   try {
-    const cookieStore =
-      await cookies();
+    const resolved = await getSessionTokenFromRequest(request);
 
-    const token =
-      cookieStore.get(
-        SESSION_COOKIE_NAME
-      )?.value;
-
-    if (token) {
-      const tokenHash =
-        hashSessionToken(
-          token
-        );
-
+    if (resolved) {
       await db.session.deleteMany({
         where: {
-          tokenHash,
+          tokenHash: hashSessionToken(resolved.token),
         },
       });
     }
 
-    const response =
-      NextResponse.json({
-        success: true,
-        message:
-          "Signed out successfully.",
+    const cookieStore = await cookies();
+    const cookieToken = cookieStore.get(SESSION_COOKIE_NAME)?.value;
+
+    if (cookieToken && (!resolved || resolved.token !== cookieToken)) {
+      await db.session.deleteMany({
+        where: {
+          tokenHash: hashSessionToken(cookieToken),
+        },
       });
+    }
 
-    const expiredOptions =
-      await getExpiredCookieOptions(
-        request
-      );
+    const response = NextResponse.json({
+      success: true,
+      message: "Signed out successfully.",
+    });
 
-    response.cookies.set(
-      SESSION_COOKIE_NAME,
-      "",
-      expiredOptions
-    );
+    if (cookieToken || resolved?.source !== "bearer") {
+      const expiredOptions = await getExpiredCookieOptions(request);
+
+      response.cookies.set(SESSION_COOKIE_NAME, "", expiredOptions);
+    }
 
     return response;
   } catch (error) {
-    console.error(
-      "Logout error:",
-      error
-    );
+    console.error("Logout error:", error);
 
     /*
       Even if deleting the database
       session fails, expire the browser
-      cookie.
+      cookie when applicable.
     */
-    const response =
-      NextResponse.json({
-        success: true,
-      });
+    const response = NextResponse.json({
+      success: true,
+    });
 
-    const expiredOptions =
-      await getExpiredCookieOptions(
-        request
-      );
+    const expiredOptions = await getExpiredCookieOptions(request);
 
-    response.cookies.set(
-      SESSION_COOKIE_NAME,
-      "",
-      expiredOptions
-    );
+    response.cookies.set(SESSION_COOKIE_NAME, "", expiredOptions);
 
     return response;
   }

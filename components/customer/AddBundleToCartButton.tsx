@@ -39,7 +39,7 @@ export default function AddBundleToCartButton({
           setIsModalOpen(true);
         }}
         disabled={!enabled}
-        className="w-full rounded-xl bg-[#B60152] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#C40032] disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-[#B60152]/30 focus:ring-offset-2"
+        className="min-h-[44px] w-full rounded-xl bg-[#B60152] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#C40032] disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-[#B60152]/30 focus:ring-offset-2"
       >
         {enabled ? "Add package to cart" : "Currently unavailable"}
       </button>
