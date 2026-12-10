@@ -1,30 +1,14 @@
 
-import {
-  createHmac,
-  randomInt,
-} from "crypto";
+import { randomInt } from "crypto";
 
 import { NextResponse } from "next/server";
 
 import { db } from "@/app/lib/db";
+import { hashOtp } from "@/app/lib/otp";
 
 export const runtime = "nodejs";
 
 const OTP_EXPIRY_MINUTES = 10;
-
-function hashOtp(code: string) {
-  const secret = process.env.OTP_SECRET;
-
-  if (!secret) {
-    throw new Error(
-      "OTP_SECRET is not configured."
-    );
-  }
-
-  return createHmac("sha256", secret)
-    .update(code)
-    .digest("hex");
-}
 
 export async function POST(request: Request) {
   try {

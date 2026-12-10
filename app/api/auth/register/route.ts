@@ -1,11 +1,16 @@
 
+import { randomInt } from "crypto";
+
 import { hash } from "bcryptjs";
 import { NextResponse } from "next/server";
 
 import { vendorSegments } from "@/app/data/vendorSegments";
 import { db } from "@/app/lib/db";
+import { hashOtp } from "@/app/lib/otp";
 
 export const runtime = "nodejs";
+
+const OTP_EXPIRY_MINUTES = 10;
 
 const nigerianStates = [
   "Abia",
@@ -49,7 +54,19 @@ const nigerianStates = [
 
 export async function POST(request: Request) {
   try {
-    const body: unknown = await request.json();
+    let body: unknown;
+
+    try {
+      body = await request.json();
+    } catch {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Invalid request body",
+        },
+        { status: 400 }
+      );
+    }
 
     if (!body || typeof body !== "object") {
       return NextResponse.json(
@@ -288,11 +305,30 @@ export async function POST(request: Request) {
       },
     });
 
+    const code = randomInt(100000, 1000000).toString();
+    const codeHash = hashOtp(code);
+    const expiresAt = new Date(
+      Date.now() + OTP_EXPIRY_MINUTES * 60 * 1000
+    );
+
+    await db.verificationCode.create({
+      data: {
+        userId: user.id,
+        codeHash,
+        channel: "EMAIL",
+        purpose: "SIGNUP",
+        destination: email,
+        expiresAt,
+      },
+    });
+
     return NextResponse.json(
       {
         success: true,
 
         message: "Account created. Please verify your email.",
+
+        testOtp: code,
 
         user: {
           id: user.id,

@@ -1,32 +1,43 @@
-import { createHmac } from "crypto";
 import { NextResponse } from "next/server";
 
 import { db } from "../../../../lib/db";
+import { hashOtp } from "../../../../lib/otp";
 import { createSession } from "../../../../lib/session";
 import { mergeGuestCartToUser } from "../../../../lib/booking";
 
 export const runtime = "nodejs";
 
-function hashOtp(code: string) {
-  const secret = process.env.OTP_SECRET;
-
-  if (!secret) {
-    throw new Error("OTP_SECRET is not configured");
-  }
-
-  return createHmac("sha256", secret)
-    .update(code)
-    .digest("hex");
-}
-
 export async function POST(request: Request) {
   try {
-    const body = await request.json();
+    let rawBody: unknown;
 
-  const identifier =
-  String(body.identifier ?? "").trim();
-const code =
-  String(body.code ?? "").trim();
+    try {
+      rawBody = await request.json();
+    } catch {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Invalid JSON request body",
+        },
+        { status: 400 }
+      );
+    }
+
+    if (!rawBody || typeof rawBody !== "object") {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Email/phone and verification code are required",
+        },
+        { status: 400 }
+      );
+    }
+
+    const body = rawBody as Record<string, unknown>;
+
+    const identifier =
+      typeof body.identifier === "string" ? body.identifier.trim() : "";
+    const code = typeof body.code === "string" ? body.code.trim() : "";
 
     if (!identifier || !code) {
       return NextResponse.json(
@@ -140,7 +151,7 @@ const code =
       );
     }
 
-    await createSession(user.id);
+    const { token, expiresAt } = await createSession(user.id, request);
 
     if (user.role === "CUSTOMER") {
       await mergeGuestCartToUser(user.id);
@@ -158,8 +169,12 @@ const code =
     return NextResponse.json({
       success: true,
       message: "Signed in successfully",
+      sessionToken: token,
+      expiresAt: expiresAt.toISOString(),
       user: {
         id: user.id,
+        email: user.email,
+        name: user.fullName,
         fullName: user.fullName,
         role: user.role,
       },

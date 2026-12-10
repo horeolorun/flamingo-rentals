@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from "crypto";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 
 import {
   getAppCookieOptions,
@@ -7,25 +7,61 @@ import {
 } from "./cookies";
 import { db } from "./db";
 
-const SESSION_COOKIE_NAME = "flamingo_session";
+export const SESSION_COOKIE_NAME = "flamingo_session";
 
-const SESSION_DURATION_MS =
-  30 * 24 * 60 * 60 * 1000;
+export const SESSION_DURATION_MS = 30 * 24 * 60 * 60 * 1000;
 
 export function hashSessionToken(token: string) {
-  return createHash("sha256")
-    .update(token)
-    .digest("hex");
+  return createHash("sha256").update(token).digest("hex");
 }
 
-export async function createSession(userId: string) {
+export function extractBearerToken(
+  authorizationHeader: string | null | undefined
+): string | null {
+  if (typeof authorizationHeader !== "string") {
+    return null;
+  }
+
+  const trimmed = authorizationHeader.trim();
+  const match = /^Bearer\s+(\S+)$/i.exec(trimmed);
+
+  if (!match) {
+    return null;
+  }
+
+  const token = match[1];
+  if (!token || token.length > 512) {
+    return null;
+  }
+
+  return token;
+}
+
+export async function getSessionTokenFromRequest(
+  request?: Request
+): Promise<{ token: string; source: "bearer" | "cookie" } | null> {
+  const headerStore = request ? request.headers : await headers();
+  const authHeader = headerStore.get("authorization");
+
+  if (typeof authHeader === "string" && /^Bearer\b/i.test(authHeader.trim())) {
+    const bearerToken = extractBearerToken(authHeader);
+    return bearerToken ? { token: bearerToken, source: "bearer" } : null;
+  }
+
+  const cookieStore = await cookies();
+  const cookieToken = cookieStore.get(SESSION_COOKIE_NAME)?.value;
+
+  if (!cookieToken || cookieToken.length > 512) {
+    return null;
+  }
+
+  return { token: cookieToken, source: "cookie" };
+}
+
+export async function createSessionRecord(userId: string) {
   const token = randomBytes(32).toString("hex");
-
   const tokenHash = hashSessionToken(token);
-
-  const expiresAt = new Date(
-    Date.now() + SESSION_DURATION_MS
-  );
+  const expiresAt = new Date(Date.now() + SESSION_DURATION_MS);
 
   await db.session.create({
     data: {
@@ -35,30 +71,31 @@ export async function createSession(userId: string) {
     },
   });
 
-  const cookieStore = await cookies();
-  const cookieOptions = await getAppCookieOptions();
-
-  cookieStore.set(
-    SESSION_COOKIE_NAME,
-    token,
-    {
-      ...cookieOptions,
-      expires: expiresAt,
-    }
-  );
-
   return {
+    token,
     expiresAt,
   };
 }
 
-export async function getCurrentUser() {
+export async function createSession(userId: string, request?: Request) {
+  const { token, expiresAt } = await createSessionRecord(userId);
+
   const cookieStore = await cookies();
+  const cookieOptions = await getAppCookieOptions(request);
 
-  const token =
-    cookieStore.get(SESSION_COOKIE_NAME)?.value;
+  cookieStore.set(SESSION_COOKIE_NAME, token, {
+    ...cookieOptions,
+    expires: expiresAt,
+  });
 
-  if (!token) {
+  return {
+    token,
+    expiresAt,
+  };
+}
+
+export async function validateSessionToken(token: string) {
+  if (!token || token.length > 512) {
     return null;
   }
 
@@ -68,7 +105,6 @@ export async function getCurrentUser() {
     where: {
       tokenHash,
     },
-
     include: {
       user: {
         include: {
@@ -83,7 +119,7 @@ export async function getCurrentUser() {
   }
 
   if (session.expiresAt.getTime() < Date.now()) {
-    await db.session.delete({
+    await db.session.deleteMany({
       where: {
         id: session.id,
       },
@@ -95,22 +131,39 @@ export async function getCurrentUser() {
   return session.user;
 }
 
-export async function deleteCurrentSession() {
+export async function getCurrentUser(request?: Request) {
+  const resolved = await getSessionTokenFromRequest(request);
+
+  if (!resolved) {
+    return null;
+  }
+
+  return validateSessionToken(resolved.token);
+}
+
+export async function deleteCurrentSession(request?: Request) {
+  const resolved = await getSessionTokenFromRequest(request);
   const cookieStore = await cookies();
+  const cookieToken = cookieStore.get(SESSION_COOKIE_NAME)?.value;
 
-  const token =
-    cookieStore.get(SESSION_COOKIE_NAME)?.value;
-
-  if (token) {
-    const tokenHash = hashSessionToken(token);
-
+  if (resolved) {
     await db.session.deleteMany({
       where: {
-        tokenHash,
+        tokenHash: hashSessionToken(resolved.token),
       },
     });
   }
 
-  const expiredOptions = await getExpiredCookieOptions();
-  cookieStore.set(SESSION_COOKIE_NAME, "", expiredOptions);
+  if (cookieToken) {
+    if (!resolved || resolved.token !== cookieToken) {
+      await db.session.deleteMany({
+        where: {
+          tokenHash: hashSessionToken(cookieToken),
+        },
+      });
+    }
+
+    const expiredOptions = await getExpiredCookieOptions(request);
+    cookieStore.set(SESSION_COOKIE_NAME, "", expiredOptions);
+  }
 }

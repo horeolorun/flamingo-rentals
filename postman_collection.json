@@ -2,13 +2,18 @@
   "info": {
     "_postman_id": "7f3c9c8e-9b2f-4e6b-a4a4-1b2c3d4e5f60",
     "name": "Flamingo Rentals API",
-    "description": "Complete Postman Collection v2.1 generated from all route handlers under app/api/. Uses cookie-based session auth (flamingo_session) and guest cart cookies (flamingo_guest_cart), which Postman manages automatically via its cookie jar.",
+    "description": "Complete Postman Collection v2.1 generated from all route handlers under app/api/. Supports both HTTP-only cookie auth (`flamingo_session` + `flamingo_guest_cart`) and mobile Bearer token auth (`Authorization: Bearer {{session_token}}`).",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
     {
       "key": "base_url",
       "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "session_token",
+      "value": "replace_with_session_token",
       "type": "string"
     },
     {
@@ -20,7 +25,7 @@
   "item": [
     {
       "name": "Auth",
-      "description": "Authentication, registration, OTP verification, session lookup, and password reset endpoints (/api/auth/*).",
+      "description": "Authentication, registration, displayed OTP verification, session lookup, mobile Bearer auth, and password reset endpoints (/api/auth/*).",
       "item": [
         {
           "name": "Register Account",
@@ -47,9 +52,47 @@
               "host": ["{{base_url}}"],
               "path": ["api", "auth", "register"]
             },
-            "description": "Public (no authentication required). Creates a new account in PENDING_VERIFICATION status. For CUSTOMER accounts, `state` (full Nigerian state name, e.g. \"Lagos\" or \"Federal Capital Territory\") is required and `city` is optional. For VENDOR accounts (`role: \"VENDOR\"`), `phone` and a non-empty `segments` array (from Rentals, Catering, Decor, Sound & DJ, Photography & Video, Venues, Event Planning, Entertainment, Other) are required instead of `state`."
+            "description": "Public (no cookies or authentication required). Creates a new account in PENDING_VERIFICATION status and returns the generated 6-digit signup OTP (`testOtp`) in the JSON response so web and mobile clients can display it directly until custom email delivery is live. For CUSTOMER accounts, `state` (full Nigerian state name, e.g. \"Lagos\" or \"Federal Capital Territory\") is required and `city` is optional. For VENDOR accounts (`role: \"VENDOR\"`), `phone` and a non-empty `segments` array are required instead of `state`."
           },
-          "response": []
+          "response": [
+            {
+              "name": "Displayed OTP Registration Response",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"fullName\": \"Adaeze Nwosu\",\n  \"email\": \"adaeze@example.com\",\n  \"password\": \"Password123!\",\n  \"role\": \"CUSTOMER\",\n  \"state\": \"Lagos\",\n  \"city\": \"Ikeja\",\n  \"marketingEmailsOptIn\": false\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/auth/register",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "auth", "register"]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Account created. Please verify your email.\",\n  \"testOtp\": \"482913\",\n  \"user\": {\n    \"id\": \"cma1b2c3d4e5f6\",\n    \"fullName\": \"Adaeze Nwosu\",\n    \"email\": \"adaeze@example.com\",\n    \"phone\": null,\n    \"role\": \"CUSTOMER\",\n    \"state\": \"Lagos\",\n    \"city\": \"Ikeja\",\n    \"segments\": []\n  }\n}"
+            }
+          ]
         },
         {
           "name": "Send Signup OTP",
@@ -76,9 +119,47 @@
               "host": ["{{base_url}}"],
               "path": ["api", "auth", "send-otp"]
             },
-            "description": "Public (no authentication required). Generates a 6-digit email verification OTP for an unverified account."
+            "description": "Public (no cookies or authentication required). Generates or refreshes a 6-digit email verification OTP for an unverified account and returns `testOtp` in JSON so clients can display it for verification."
           },
-          "response": []
+          "response": [
+            {
+              "name": "Displayed OTP Generated",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"adaeze@example.com\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/auth/send-otp",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "auth", "send-otp"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Your verification code has been generated.\",\n  \"testOtp\": \"739104\"\n}"
+            }
+          ]
         },
         {
           "name": "Verify Signup OTP",
@@ -93,7 +174,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"adaeze@example.com\",\n  \"code\": \"123456\"\n}",
+              "raw": "{\n  \"email\": \"adaeze@example.com\",\n  \"code\": \"482913\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -105,9 +186,47 @@
               "host": ["{{base_url}}"],
               "path": ["api", "auth", "verify-otp"]
             },
-            "description": "Public (no authentication required). Verifies the 6-digit signup email OTP and activates the user account (status -> ACTIVE)."
+            "description": "Public (no authentication required). Verifies the 6-digit signup email OTP, activates the user account (`ACTIVE`), creates a 30-day database session, sets the `flamingo_session` HTTP-only cookie for web users, and returns `sessionToken`, `expiresAt`, and `user` in JSON for mobile clients (Expo SecureStore)."
           },
-          "response": []
+          "response": [
+            {
+              "name": "OTP Verified With Session Token",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"adaeze@example.com\",\n  \"code\": \"482913\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/auth/verify-otp",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "auth", "verify-otp"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Email verified successfully\",\n  \"sessionToken\": \"9f4e2a8c1d7b6032a5f9e0d1c2b3a4f59f4e2a8c1d7b6032a5f9e0d1c2b3a4f5\",\n  \"expiresAt\": \"2027-01-09T14:30:00.000Z\",\n  \"user\": {\n    \"id\": \"cma1b2c3d4e5f6\",\n    \"email\": \"adaeze@example.com\",\n    \"name\": \"Adaeze Nwosu\",\n    \"fullName\": \"Adaeze Nwosu\",\n    \"role\": \"CUSTOMER\"\n  }\n}"
+            }
+          ]
         },
         {
           "name": "Login (Email & Password)",
@@ -134,9 +253,76 @@
               "host": ["{{base_url}}"],
               "path": ["api", "auth", "login"]
             },
-            "description": "Public (no authentication required). Authenticates an ACTIVE CUSTOMER, VENDOR, or ADMIN account, sets the `flamingo_session` HTTP-only cookie, and merges any guest cart into the customer's cart."
+            "description": "Public (no authentication required). Authenticates an ACTIVE CUSTOMER, VENDOR, or ADMIN account, sets the `flamingo_session` HTTP-only cookie, and merges any guest cart into the customer's cart. Pass `\"client\": \"mobile\"` in the body to receive `sessionToken` and `expiresAt` in JSON instead of setting a browser cookie."
           },
           "response": []
+        },
+        {
+          "name": "Mobile Login (Email & Password)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"adaeze@example.com\",\n  \"password\": \"Password123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/mobile/login",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "mobile", "login"]
+            },
+            "description": "Public (no cookies or authentication required). Validates email/password for an ACTIVE account, creates a 30-day session record in the database, and returns `sessionToken`, `expiresAt`, and `user` JSON for `Authorization: Bearer {{session_token}}` authentication."
+          },
+          "response": [
+            {
+              "name": "Mobile Login Success",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"adaeze@example.com\",\n  \"password\": \"Password123!\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/auth/mobile/login",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "auth", "mobile", "login"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"sessionToken\": \"9f4e2a8c1d7b6032a5f9e0d1c2b3a4f59f4e2a8c1d7b6032a5f9e0d1c2b3a4f5\",\n  \"expiresAt\": \"2027-01-09T14:30:00.000Z\",\n  \"user\": {\n    \"id\": \"cma1b2c3d4e5f6\",\n    \"email\": \"adaeze@example.com\",\n    \"name\": \"Adaeze Nwosu\",\n    \"role\": \"CUSTOMER\"\n  }\n}"
+            }
+          ]
         },
         {
           "name": "Request Login OTP",
@@ -192,7 +378,7 @@
               "host": ["{{base_url}}"],
               "path": ["api", "auth", "login", "verify-otp"]
             },
-            "description": "Public (no authentication required). Verifies the 6-digit login OTP (`code` must match `^\\d{6}$`), sets the `flamingo_session` cookie, and merges any guest cart for CUSTOMER accounts."
+            "description": "Public (no authentication required). Verifies the 6-digit login OTP (`code` must match `^\\d{6}$`), sets the `flamingo_session` cookie, merges any guest cart for CUSTOMER accounts, and returns `sessionToken`, `expiresAt`, and `user` in JSON."
           },
           "response": []
         },
@@ -258,13 +444,20 @@
           "name": "Get Current User",
           "request": {
             "method": "GET",
-            "header": [],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{session_token}}",
+                "type": "text",
+                "disabled": true
+              }
+            ],
             "url": {
               "raw": "{{base_url}}/api/auth/me",
               "host": ["{{base_url}}"],
               "path": ["api", "auth", "me"]
             },
-            "description": "Authentication required (any signed-in role: CUSTOMER, VENDOR, or ADMIN via `flamingo_session` cookie). Returns 401 when unauthenticated."
+            "description": "Authentication required (any signed-in role: CUSTOMER, VENDOR, or ADMIN via `Authorization: Bearer {{session_token}}` or `flamingo_session` HTTP-only cookie). Returns 401 when unauthenticated."
           },
           "response": []
         },
@@ -277,6 +470,12 @@
                 "key": "Content-Type",
                 "value": "application/json",
                 "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{session_token}}",
+                "type": "text",
+                "disabled": true
               }
             ],
             "body": {
@@ -293,9 +492,86 @@
               "host": ["{{base_url}}"],
               "path": ["api", "auth", "logout"]
             },
-            "description": "Authentication optional (intended for any signed-in role: CUSTOMER, VENDOR, or ADMIN). Deletes the active session from the database and expires the `flamingo_session` cookie."
+            "description": "Supports both `Authorization: Bearer {{session_token}}` and the `flamingo_session` HTTP-only cookie. Deletes the active session record from the database (so the Bearer token is immediately invalidated) and expires the `flamingo_session` cookie when present."
           },
           "response": []
+        },
+        {
+          "name": "Mobile Logout (Bearer Token)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{session_token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/mobile/logout",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "mobile", "logout"]
+            },
+            "description": "Mobile logout endpoint pointing to the shared logout handler. Reads `Authorization: Bearer {{session_token}}` (or falls back to `flamingo_session` cookie), deletes the session record from the database so the token can no longer be used, and returns `{ \"success\": true }`."
+          },
+          "response": [
+            {
+              "name": "Mobile Logout Success",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{session_token}}",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/auth/mobile/logout",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "auth", "mobile", "logout"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Signed out successfully.\"\n}"
+            }
+          ]
         }
       ]
     },
