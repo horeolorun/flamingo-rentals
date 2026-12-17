@@ -1,53 +1,50 @@
-import {
-  createHmac,
-  timingSafeEqual,
-} from "crypto";
+import { timingSafeEqual } from "crypto";
 
-import {
-  hash,
-} from "bcryptjs";
+import { hash } from "bcryptjs";
 
 import { NextResponse } from "next/server";
 
 import { db } from "@/app/lib/db";
+import { hashOtp } from "@/app/lib/otp";
 
 export const runtime = "nodejs";
 
-function hashOtp(code: string) {
-  return createHmac(
-    "sha256",
-    process.env.OTP_SECRET!
-  )
-    .update(code)
-    .digest("hex");
-}
-
-export async function POST(
-  request: Request
-) {
+export async function POST(request: Request) {
   try {
-    const body =
-      await request.json();
+    let rawBody: unknown;
 
-    const email = String(
-      body.email ?? ""
-    )
-      .trim()
-      .toLowerCase();
+    try {
+      rawBody = await request.json();
+    } catch {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Invalid JSON request body.",
+        },
+        { status: 400 }
+      );
+    }
 
-    const code = String(
-      body.code ?? ""
-    ).trim();
+    if (!rawBody || typeof rawBody !== "object") {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Email, verification code and new password are required.",
+        },
+        { status: 400 }
+      );
+    }
 
-    const password = String(
-      body.password ?? ""
-    );
+    const body = rawBody as Record<string, unknown>;
 
-    if (
-      !email ||
-      !code ||
-      !password
-    ) {
+    const email =
+      typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+
+    const code = typeof body.code === "string" ? body.code.trim() : "";
+
+    const password = typeof body.password === "string" ? body.password : "";
+
+    if (!email || !code || !password) {
       return NextResponse.json(
         {
           success: false,
