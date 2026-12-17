@@ -1,35 +1,44 @@
 
-import {
-  createHmac,
-  randomInt,
-} from "crypto";
+import { randomInt } from "crypto";
 
 import { NextResponse } from "next/server";
 import { db } from "@/app/lib/db";
+import { hashOtp } from "@/app/lib/otp";
 
 export const runtime = "nodejs";
 
 const OTP_EXPIRY_MINUTES = 10;
 
-function hashOtp(code: string) {
-  const secret = process.env.OTP_SECRET;
-
-  if (!secret) {
-    throw new Error("OTP_SECRET is not configured.");
-  }
-
-  return createHmac("sha256", secret)
-    .update(code)
-    .digest("hex");
-}
-
 export async function POST(request: Request) {
   try {
-    const body = await request.json();
+    let rawBody: unknown;
 
-    const email = String(body.email ?? "")
-      .trim()
-      .toLowerCase();
+    try {
+      rawBody = await request.json();
+    } catch {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Invalid JSON request body.",
+        },
+        { status: 400 }
+      );
+    }
+
+    if (!rawBody || typeof rawBody !== "object") {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Email address is required.",
+        },
+        { status: 400 }
+      );
+    }
+
+    const body = rawBody as Record<string, unknown>;
+
+    const email =
+      typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
 
     if (!email) {
       return NextResponse.json(
